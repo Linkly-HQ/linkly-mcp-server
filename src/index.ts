@@ -1,3 +1,5 @@
+import { fetchWithRetry, RetrySlots } from "./retry";
+
 type Tool = (typeof TOOLS)[number];
 
 type ToolInputMap = {
@@ -1005,13 +1007,24 @@ function isAuthenticated(oauthState: OAuthState | null): boolean {
 class LinklyApiError extends Error {
   status?: number;
   body?: unknown;
+  /** Times the request was re-sent before this error was thrown. */
+  retries?: number;
+  /**
+   * Set when the API rate limited us and we stopped retrying: seconds the
+   * caller should wait. Never set for quota 429s, which waiting does not clear.
+   */
+  retryAfterSeconds?: number;
 }
 
-async function apiRequest(
+/** Retry slots shared by every call in this isolate; see RetrySlots. */
+const retrySlots = new RetrySlots();
+
+async function callLinkly(
   token: string,
   method: RequestInit["method"],
   path: string,
-  body: any = null
+  body: any = null,
+  logCtx?: LogContext
 ) {
   const url = `https://app.linklyhq.com${path}`;
 
@@ -1025,9 +1038,15 @@ async function apiRequest(
   };
 
   if (body) options.body = JSON.stringify(body);
-  const resp = await fetch(url, options);
-
-  const text = await resp.text();
+  // Retries 429s (the API rate limits per workspace) and transient 5xx on
+  // reads. The token keys the shared retry queue; it is never logged.
+  const { resp, text, retries, retryAfterSeconds } = await fetchWithRetry(
+    url,
+    options,
+    token,
+    retrySlots
+  );
+  if (logCtx && retries > 0) logCtx.retries = (logCtx.retries ?? 0) + retries;
 
   if (!resp.ok) {
     // Carry the API's validation body as structured data rather than
@@ -1036,6 +1055,8 @@ async function apiRequest(
     // alerted on per-field instead of by string-matching a message.
     const err = new LinklyApiError(`Linkly API ${resp.status}:`);
     err.status = resp.status;
+    err.retries = retries;
+    err.retryAfterSeconds = retryAfterSeconds;
     try {
       err.body = JSON.parse(text);
     } catch {
@@ -1059,7 +1080,12 @@ async function apiRequest(
  * partway through handling a tool call. Populated as a side effect and read by
  * the caller when it writes the log event.
  */
-type LogContext = { workspace_id?: number; workspace_name?: string };
+type LogContext = {
+  workspace_id?: number;
+  workspace_name?: string;
+  /** API re-sends made while handling this call (rate limits, transient 5xx). */
+  retries?: number;
+};
 
 /**
  * Resolve the workspace a tool acts on. Every tool but list_workspaces treats
@@ -1073,15 +1099,56 @@ async function resolveWorkspaces(
   token: string,
   logCtx?: LogContext
 ): Promise<{ id: number; name: string }[]> {
-  const workspaces = (await apiRequest(token, "GET", `/api/v1/workspaces`)) as {
-    id: number;
-    name: string;
-  }[];
+  const workspaces = await cachedWorkspaces(token, logCtx);
   if (logCtx) {
     logCtx.workspace_id = workspaces?.[0]?.id;
     logCtx.workspace_name = workspaces?.[0]?.name;
   }
   return workspaces;
+}
+
+type Workspaces = { id: number; name: string }[];
+
+/**
+ * Workspace lookups for the last few seconds, keyed by the full access token,
+ * so one user's workspaces can never be served to another token. The cached
+ * value is the in-flight promise, so a burst of parallel tool calls from one
+ * token shares a single API request instead of each making its own.
+ *
+ * Per isolate and short-lived on purpose: it saves a request per call during
+ * a burst, and a changed workspace is picked up within seconds. Failures are
+ * dropped so a rate-limited lookup is retried by the next call.
+ */
+const WORKSPACES_TTL_MS = 10_000;
+const workspaceCache = new Map<
+  string,
+  { expires: number; promise: Promise<Workspaces> }
+>();
+
+function cachedWorkspaces(
+  token: string,
+  logCtx?: LogContext
+): Promise<Workspaces> {
+  const now = Date.now();
+  for (const [key, entry] of workspaceCache) {
+    if (entry.expires <= now) workspaceCache.delete(key);
+  }
+  const hit = workspaceCache.get(token);
+  if (hit) return hit.promise;
+
+  const promise = callLinkly(
+    token,
+    "GET",
+    `/api/v1/workspaces`,
+    null,
+    logCtx
+  ) as Promise<Workspaces>;
+  const entry = { expires: now + WORKSPACES_TTL_MS, promise };
+  workspaceCache.set(token, entry);
+  promise.catch(() => {
+    if (workspaceCache.get(token) === entry) workspaceCache.delete(token);
+  });
+  return promise;
 }
 
 // Handle tool execution
@@ -1092,6 +1159,14 @@ async function handleToolCall(
   logCtx?: LogContext
 ) {
   // const { workspaceId: WORKSPACE_ID } = env;
+  // Every API call below goes through this so retries made on behalf of this
+  // tool call are recorded on logCtx.
+  const apiRequest = (
+    t: string,
+    method: RequestInit["method"],
+    path: string,
+    body: any = null
+  ) => callLinkly(t, method, path, body, logCtx);
   switch (name) {
     case "ping": {
       const { message } = args;
@@ -1122,6 +1197,8 @@ async function handleToolCall(
         `/api/v1/workspace/${workspaceID[0].id}`,
         args
       );
+      // The cached lookup carries the workspace name.
+      workspaceCache.delete(token);
       return toolResult(id, result);
     }
     case "create_link": {
@@ -2376,6 +2453,7 @@ export default {
             token_prefix: tokenPrefix,
             workspace_id: logCtx.workspace_id,
             workspace_name: logCtx.workspace_name,
+            retries: logCtx.retries ?? 0,
           });
           return toolResponse;
         }
@@ -2401,6 +2479,10 @@ export default {
           // Present only for upstream API failures (see LinklyApiError).
           error_json: e instanceof LinklyApiError ? e.body : undefined,
           status: e instanceof LinklyApiError ? e.status : undefined,
+          // Re-sends before giving up, summed over the tool call's requests.
+          retries: logCtx.retries ?? 0,
+          retry_after:
+            e instanceof LinklyApiError ? e.retryAfterSeconds : undefined,
           stack: e?.stack,
         });
         // Upstream API rejections (4xx validation, auth, limits) are tool
@@ -2416,15 +2498,19 @@ export default {
         ) {
           const detail =
             typeof e.body === "string" ? e.body : JSON.stringify(e.body);
+          // Rate limited and out of retries: say so plainly, with a wait the
+          // model can act on, rather than handing it the raw 429 body. Quota
+          // 429s have no retryAfterSeconds and fall through to the raw body.
+          const text =
+            e.status === 429 && e.retryAfterSeconds !== undefined
+              ? `Rate limited by Linkly API. Retry in ${e.retryAfterSeconds} second${
+                  e.retryAfterSeconds === 1 ? "" : "s"
+                }. Too many requests were sent at once; send them one at a time or wait before retrying.`
+              : `Linkly API error (HTTP ${e.status}): ${detail}`;
           return new Response(
             JSON.stringify(
               jsonRpcResponse(id, {
-                content: [
-                  {
-                    type: "text",
-                    text: `Linkly API error (HTTP ${e.status}): ${detail}`,
-                  },
-                ],
+                content: [{ type: "text", text }],
                 isError: true,
               })
             ),
