@@ -1585,6 +1585,7 @@ function logToBetterStack(
  */
 interface ClientReg {
   ru: string[]; // registered redirect_uris
+  cn?: string; // client_name the client declared at registration (self-asserted)
   iat: number;
 }
 
@@ -1746,6 +1747,8 @@ interface AuthState {
   st?: string; // MCP client state
   cc?: string; // PKCE code_challenge
   ccm?: string; // PKCE code_challenge_method
+  cn?: string; // client_name declared at registration (self-asserted)
+  rh?: string; // hostname of the MCP client's redirect_uri
   exp: number;
 }
 
@@ -1815,6 +1818,10 @@ export default {
         client_id: env.LINKLY_CLIENT_ID,
         client_secret: env.LINKLY_CLIENT_SECRET,
       });
+      // Tell Shortr which end client this token is for, so it can label the
+      // access token (the worker is one confidential client for all of them).
+      if (authState.cn) tokenForm.set("mcp_client_name", authState.cn);
+      if (authState.rh) tokenForm.set("mcp_redirect_host", authState.rh);
 
       const upstreamResp = await fetch(`${UPSTREAM}/oauth/token`, {
         method: "POST",
@@ -1931,10 +1938,19 @@ export default {
       // The client_id carries its own registration, signed. A client that
       // registers no redirect_uris has nothing to bind, so it keeps the old
       // unbound shape and takes the grace path at /authorize.
+      // The declared client_name rides along in the signed id so /authorize
+      // can pass it upstream and Shortr can label the access token with it.
+      // Self-asserted, so it is an analytics label and never used for a
+      // security decision.
+      const declaredName =
+        typeof body.client_name === "string"
+          ? body.client_name.trim().slice(0, 100) || undefined
+          : undefined;
       const clientId = registeredRedirects.length
         ? CLIENT_ID_PREFIX +
           (await signPayload<ClientReg>(env.SIGNING_SECRET, {
             ru: registeredRedirects,
+            cn: declaredName,
             iat: Date.now(),
           }))
         : `mcp-${crypto.randomUUID()}`;
@@ -2024,6 +2040,7 @@ export default {
       // Registration stays open to anyone. This only requires a client to use
       // the redirect_uri it registered itself; it is not an allowlist and
       // nothing is approved by us.
+      let clientName: string | undefined;
       if (clientId && clientId.startsWith(CLIENT_ID_PREFIX)) {
         const reg = await verifyPayload<ClientReg>(
           env.SIGNING_SECRET,
@@ -2039,6 +2056,7 @@ export default {
           });
           return new Response("Invalid client_id", { status: 400 });
         }
+        clientName = reg.cn;
         if (!redirectUri || !redirectMatches(reg.ru, redirectUri)) {
           logToBetterStack(env, ctx, {
             level: "warn",
@@ -2088,11 +2106,20 @@ export default {
         );
       }
 
+      let redirectHost: string | undefined;
+      try {
+        redirectHost = new URL(redirectUri).hostname || undefined;
+      } catch {
+        // describeRedirectUri already logged an unparseable redirect_uri
+      }
+
       const authState = await signPayload<AuthState>(env.SIGNING_SECRET, {
         rd: redirectUri,
         st: mcpState,
         cc: codeChallenge,
         ccm: codeChallengeMethod,
+        cn: clientName,
+        rh: redirectHost,
         exp: Date.now() + 10 * 60 * 1000,
       });
 
