@@ -339,7 +339,7 @@ const TOOLS = [
       "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter. Also use it to create a link for an event (title, date, time and place): pass calendar_event instead of url.",
     annotations: {
       title: "Create short link",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: false,
@@ -522,7 +522,7 @@ const TOOLS = [
     },
     annotations: {
       title: "Update link",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: true,
