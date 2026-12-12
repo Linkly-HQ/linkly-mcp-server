@@ -301,10 +301,10 @@ const TOOLS = [
           type: "string",
           description:
             "The destination URL for the link (required). To make a contact card or an event page instead, " +
-            "use a URL on the Linkly app host, with values percent-encoded: " +
-            "https://app.linklyhq.com/public/contact?first_name=Jane&last_name=Doe&email=jane%40example.com " +
+            "use a URL on the Linkly page hosts, with every value percent-encoded: " +
+            "https://contact.linkly.link/?first_name=Jane&last_name=Doe&email=jane%40example.com " +
             "(also organization, job_title, phone, phone_work, website, address, linkedin, instagram, twitter) or " +
-            "https://app.linklyhq.com/public/event?title=Summer%20party&start=2027-06-26T18:00&timezone=Europe%2FLondon " +
+            "https://calendar.linkly.link/?title=Summer%20party&start=2027-06-26T18:00&timezone=Europe%2FLondon " +
             "(also end, location, description, all_day=1). An event's start and end are local time at the venue, " +
             "and timezone is an IANA zone, required unless all_day. Linkly checks the details and signs the URL when the link is saved.",
         },
