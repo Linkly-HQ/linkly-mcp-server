@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "linkly",
+  "name": "app-69536057b5048191a73aa81ab1e35cdb",
   "version": "2.1.0",
   "description": "Official Linkly URL shortener: create and edit branded short links, make add-to-calendar event links with an .ics download, read click analytics by day, country, platform and referrer, and manage custom domains and click webhooks. Hosted at mcp.linklyhq.com with OAuth sign-in, no API keys. Works on every Linkly plan, including free.",
   "author": {
@@ -27,20 +27,10 @@
     "com.openai": {
       "interface": {
         "displayName": "Linkly URL Shortener",
-        "shortDescription": "Short links & click analytics",
-        "longDescription": "Linkly is a link management platform for marketers and teams. With this plugin you can ask ChatGPT to shorten a URL, create a branded short link on your own domain, search and edit the links you already have, and see who clicked: totals by day, and breakdowns by country, platform, referrer, internet provider and link.\n\nIt also creates add-to-calendar links. Give it an event with a title, date, time and timezone and it makes a short link and QR-ready URL that opens an event page with Add to calendar buttons for Apple, Google, Outlook and Microsoft 365. You can change the event later without reprinting the QR code.\n\nOther things it can do: manage custom domains and their favicons, subscribe to click webhooks, and export click data. Deleting links or domains always asks first.\n\nSign in with your Linkly account when prompted. No API keys are needed, and it works on every Linkly plan, including free.",
+        "shortDescription": "URL Shortener for Marketers",
+        "longDescription": "Create branded short links, track clicks, and optimize marketing campaigns directly from ChatGPT. This app lets marketers generate custom tracking URLs, apply smart redirects based on device or location, and create dynamic QR codes that can be updated anytime.\n\nPerfect for marketers, growth teams, and agencies who want fast link creation, real-time analytics, and campaign-ready URLs without leaving ChatGPT.",
         "developerName": "Linkly",
-        "category": "Business & Operations",
-        "capabilities": [
-          "Create and update short links, including on your own domain",
-          "Create add-to-calendar event links with an .ics download",
-          "List and search the links in your workspace",
-          "Read click analytics by day, country, platform, referrer and more",
-          "Export click data",
-          "Manage custom domains and favicons",
-          "Subscribe to click webhooks",
-          "Delete links and domains after confirming"
-        ],
+        "category": "Productivity",
         "websiteURL": "https://linklyhq.com",
         "supportURL": "https://linklyhq.com/support",
         "privacyPolicyURL": "https://linklyhq.com/support/privacy",

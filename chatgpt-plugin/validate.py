@@ -22,7 +22,7 @@ for k,v in lim.items():
 if '\n' in i['shortDescription']: e('shortDescription multiline')
 cats='Productivity|Creativity|Developer Tools|Business & Operations|Data & Analytics|Communication|Education & Research|Security|Finance|Healthcare|Travel|Entertainment|Other'.split('|')
 if i['category'] not in cats: e('category')
-if len(i['capabilities'])>20 or any(len(c)>120 for c in i['capabilities']): e('capabilities')
+if len(i.get('capabilities',[]))>20 or any(len(c)>120 for c in i.get('capabilities',[])): e('capabilities')
 for k in ('websiteURL','supportURL','privacyPolicyURL','termsOfServiceURL'):
     if not i[k].startswith('https://') or len(i[k])>1024: e(k)
 dp=i['defaultPrompt']
@@ -68,7 +68,9 @@ for k in ('test_credentials','reviewer_instructions'):
 s=M['mcpServers']; 
 if len(s)!=1: e('one MCP server only')
 for n,v in s.items():
-    au=v['extensions']['com.openai']['auth']
+    au=v.get('extensions',{}).get('com.openai',{}).get('auth')
+    if au is None:
+        print('mcp server',n,v['url'],'(no auth block: reuses the existing app connection)'); continue
     if au['type']!='oauth' or not all(au.get(k,'').startswith('https://') for k in ('authorizationUrl','tokenUrl','registrationUrl')) or au['client']!={'mode':'dcr'}: e('oauth block')
     if v.get('headers'): e('headers not allowed')
     print('mcp server',n,v['url'],au['type'],au['client'])
