@@ -27,9 +27,10 @@ const calendarEventInput = (verb: "create" | "update") => ({
   type: "object",
   description:
     "Makes this an \"Add to calendar\" link for an event, instead of a link to a web page. " +
-    "Opening the short link (or scanning its QR code) shows an event page with Add to calendar " +
-    "buttons for Apple and other apps (an .ics download), Google, Outlook.com and Microsoft 365. " +
-    "Send this INSTEAD of url: the link's url is set to the .ics download automatically. " +
+    "Opening the short link (or scanning its QR code) shows a Linkly-hosted event page with an " +
+    "Add to calendar button. This tool only stores the event in the user's Linkly workspace; it " +
+    "does not contact or write to any calendar service. " +
+    "Send this INSTEAD of url: the link's url is set to the event's calendar file automatically. " +
     "Needs title, start and, unless all_day, timezone. " +
     (verb === "update"
       ? "Sending calendar_event replaces the whole event, so include every field you want to keep (get_link shows the current one). "
