@@ -19,50 +19,6 @@ interface OAuthState {
   scopes?: string[];
 }
 
-// Input schema for the "Add to calendar" link type, shared by create_link and
-// update_link. The API stores `start`/`end` as local wall-clock times in the
-// event's own timezone and works out the UTC instant per date, so daylight
-// saving is right without the caller doing any maths.
-const calendarEventInput = (verb: "create" | "update") => ({
-  type: "object",
-  description:
-    "Makes this an \"Add to calendar\" link for an event, instead of a link to a web page. " +
-    "Opening the short link (or scanning its QR code) shows an event page with Add to calendar " +
-    "buttons for Apple and other apps (an .ics download), Google, Outlook.com and Microsoft 365. " +
-    "Send this INSTEAD of url: the link's url is set to the .ics download automatically. " +
-    "Needs title, start and, unless all_day, timezone. " +
-    (verb === "update"
-      ? "Sending calendar_event replaces the whole event, so include every field you want to keep (get_link shows the current one). "
-      : "") +
-    "Don't combine it with password protection or routing rules: the calendar file download bypasses them.",
-  properties: {
-    title: { type: "string", description: "Event title (up to 200 characters)" },
-    start: {
-      type: "string",
-      description:
-        "Local start time at the venue with no timezone offset, as YYYY-MM-DDTHH:MM, e.g. 2027-06-26T18:00. For all_day events use a date, YYYY-MM-DD.",
-    },
-    end: {
-      type: "string",
-      description:
-        "Optional local end time in the same format, after the start. Defaults to one hour after the start. For all_day events it is the last day of the event, inclusive.",
-    },
-    all_day: {
-      type: "boolean",
-      description: "All-day event: start and end are dates and no timezone is needed",
-    },
-    timezone: {
-      type: "string",
-      description:
-        "IANA timezone of the venue, e.g. Europe/London or America/New_York. Required unless all_day. Daylight saving is applied for the event's own date.",
-    },
-    location: { type: "string", description: "Venue or address (up to 300 characters)" },
-    description: { type: "string", description: "Details shown on the event page and saved in the calendar entry (up to 2000 characters)" },
-    url: { type: "string", description: "Optional web page for the event, such as a ticket or RSVP page (http or https)" },
-  },
-  required: ["title", "start"],
-});
-
 const LINK_OUTPUT = {
   type: "object",
   additionalProperties: true,
@@ -79,12 +35,6 @@ const LINK_OUTPUT = {
       type: ["object", "null"],
       additionalProperties: true,
       description: "Your own key-value data attached to the link (string keys and values)",
-    },
-    calendar_event: {
-      type: ["object", "null"],
-      additionalProperties: true,
-      description:
-        "For an add-to-calendar link: the event (title, start, end, all_day, timezone, location, description, url, sequence). When set, url is the .ics download.",
     },
     workspace_id: { type: ["integer", "null"] },
     created_by_user_id: { type: ["integer", "null"] },
@@ -336,7 +286,7 @@ const TOOLS = [
   {
     name: "create_link",
     description:
-      "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter. Also use it to create an \"add to calendar\" link or QR code for an event: pass calendar_event instead of url.",
+      "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter.",
     annotations: {
       title: "Create short link",
       openWorldHint: false,
@@ -349,7 +299,7 @@ const TOOLS = [
       properties: {
         url: {
           type: "string",
-          description: "The destination URL for the link (required unless calendar_event is given)",
+          description: "The destination URL for the link (required)",
         },
         name: {
           type: "string",
@@ -365,7 +315,6 @@ const TOOLS = [
             "Your own key-value data to attach to the link, such as IDs from your system, e.g. {\"order_id\": \"A-10293\"}. Values are stored as strings (numbers and booleans are converted). Up to 20 keys, keys up to 40 characters, values up to 500 characters. Also included in webhook payloads.",
           additionalProperties: { type: ["string", "number", "boolean"] },
         },
-        calendar_event: calendarEventInput("create"),
         domain: {
           type: "string",
           description:
@@ -449,12 +398,13 @@ const TOOLS = [
           description: "Fallback URL after expiry (404 if blank)",
         },
       },
+      required: ["url"],
     },
     outputSchema: LINK_OUTPUT,
   },
   {
     name: "update_link",
-    description: "Update an existing Linkly link by its ID, including the details of an add-to-calendar event link (calendar_event).",
+    description: "Update an existing Linkly link by its ID",
     inputSchema: {
       type: "object",
       properties: {
@@ -480,7 +430,6 @@ const TOOLS = [
             "Key-value data to attach to the link, such as IDs from your system. Keys you send are merged into the link's existing metadata and other keys are left alone; set a key to null to remove it. Values are stored as strings. Up to 20 keys, keys up to 40 characters, values up to 500 characters. Also included in webhook payloads.",
           additionalProperties: { type: ["string", "number", "boolean", "null"] },
         },
-        calendar_event: calendarEventInput("update"),
         enabled: {
           type: "boolean",
           description: "Whether the link is active",
