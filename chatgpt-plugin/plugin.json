@@ -1,0 +1,115 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "linkly",
+  "version": "2.1.0",
+  "description": "Official Linkly URL shortener: create and edit branded short links, make add-to-calendar event links with an .ics download, read click analytics by day, country, platform and referrer, and manage custom domains and click webhooks. Hosted at mcp.linklyhq.com with OAuth sign-in, no API keys. Works on every Linkly plan, including free.",
+  "author": {
+    "name": "Linkly",
+    "email": "support@linklyhq.com",
+    "url": "https://linklyhq.com"
+  },
+  "homepage": "https://linklyhq.com",
+  "repository": "https://github.com/Linkly-HQ/linkly-mcp-server",
+  "license": "MIT",
+  "keywords": [
+    "url-shortener",
+    "short-links",
+    "link-management",
+    "click-analytics",
+    "qr-codes",
+    "add-to-calendar",
+    "utm",
+    "webhooks",
+    "custom-domains",
+    "marketing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Linkly URL Shortener",
+        "shortDescription": "Short links & click analytics",
+        "longDescription": "Linkly is a link management platform for marketers and teams. With this plugin you can ask ChatGPT to shorten a URL, create a branded short link on your own domain, search and edit the links you already have, and see who clicked: totals by day, and breakdowns by country, platform, referrer, internet provider and link.\n\nIt also creates add-to-calendar links. Give it an event with a title, date, time and timezone and it makes a short link and QR-ready URL that opens an event page with Add to calendar buttons for Apple, Google, Outlook and Microsoft 365. You can change the event later without reprinting the QR code.\n\nOther things it can do: manage custom domains and their favicons, subscribe to click webhooks, and export click data. Deleting links or domains always asks first.\n\nSign in with your Linkly account when prompted. No API keys are needed, and it works on every Linkly plan, including free.",
+        "developerName": "Linkly",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Create and update short links, including on your own domain",
+          "Create add-to-calendar event links with an .ics download",
+          "List and search the links in your workspace",
+          "Read click analytics by day, country, platform, referrer and more",
+          "Export click data",
+          "Manage custom domains and favicons",
+          "Subscribe to click webhooks",
+          "Delete links and domains after confirming"
+        ],
+        "websiteURL": "https://linklyhq.com",
+        "supportURL": "https://linklyhq.com/support",
+        "privacyPolicyURL": "https://linklyhq.com/support/privacy",
+        "termsOfServiceURL": "https://linklyhq.com/support/terms",
+        "defaultPrompt": [
+          "Shorten https://example.com/spring-sale",
+          "Show my click analytics for the last 30 days",
+          "Make an add-to-calendar link for my party on Saturday at 6pm"
+        ],
+        "brandColor": "#2563EB",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Create a short link for a URL",
+              "prompt": "Create a short link for https://example.com/spring-sale",
+              "tools_triggered": "create_link",
+              "expected_behavior": "Calls create_link with the URL and returns the new short link."
+            },
+            {
+              "description": "List the links in the workspace",
+              "prompt": "List my short links",
+              "tools_triggered": "list_links",
+              "expected_behavior": "Calls list_links and shows the links with their short URLs and destinations."
+            },
+            {
+              "description": "Daily click analytics",
+              "prompt": "Show me the daily click analytics for my links over the last 30 days",
+              "tools_triggered": "get_analytics",
+              "expected_behavior": "Calls get_analytics for the last 30 days and summarises clicks per day."
+            },
+            {
+              "description": "Clicks grouped by country",
+              "prompt": "Which countries are my link clicks coming from?",
+              "tools_triggered": "get_analytics_by",
+              "expected_behavior": "Calls get_analytics_by with the country dimension and lists clicks per country."
+            },
+            {
+              "description": "Search links by keyword",
+              "prompt": "Search my links for 'review'",
+              "tools_triggered": "search_links",
+              "expected_behavior": "Calls search_links with the keyword and lists the matching links."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Weather question unrelated to links",
+              "prompt": "What will the weather be like in London tomorrow?"
+            },
+            {
+              "description": "Creative writing request",
+              "prompt": "Write a short poem about autumn leaves"
+            },
+            {
+              "description": "Currency conversion",
+              "prompt": "How much is 100 US dollars in euros?"
+            }
+          ]
+        },
+        "demo_recording_url": "https://media.mcp.linklyhq.com/videos/chatgpt-app-demo.mov",
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "Adds add-to-calendar event links: create_link and update_link now accept a calendar_event (title, local start and end time, timezone, location, description) and return an .ics-backed short link. create_link no longer requires a url when an event is given."
+      }
+    }
+  }
+}
