@@ -26,16 +26,15 @@ interface OAuthState {
 const calendarEventInput = (verb: "create" | "update") => ({
   type: "object",
   description:
-    "Makes this an \"Add to calendar\" link for an event, instead of a link to a web page. " +
-    "Opening the short link (or scanning its QR code) shows a Linkly-hosted event page with an " +
-    "Add to calendar button. This tool only stores the event in the user's Linkly workspace; it " +
-    "does not contact or write to any calendar service. " +
-    "Send this INSTEAD of url: the link's url is set to the event's calendar file automatically. " +
+    "Makes this a link to a Linkly-hosted event page instead of a web page. The page shows the " +
+    "event's title, date, time, place and description, and the link is stored in the user's " +
+    "Linkly workspace like any other. " +
+    "Send this INSTEAD of url. " +
     "Needs title, start and, unless all_day, timezone. " +
     (verb === "update"
       ? "Sending calendar_event replaces the whole event, so include every field you want to keep (get_link shows the current one). "
       : "") +
-    "Don't combine it with password protection or routing rules: the calendar file download bypasses them.",
+    "Don't combine it with password protection or routing rules.",
   properties: {
     title: { type: "string", description: "Event title (up to 200 characters)" },
     start: {
@@ -85,7 +84,7 @@ const LINK_OUTPUT = {
       type: ["object", "null"],
       additionalProperties: true,
       description:
-        "For an add-to-calendar link: the event (title, start, end, all_day, timezone, location, description, url, sequence). When set, url is the .ics download.",
+        "For an event link: the event (title, start, end, all_day, timezone, location, description, url, sequence).",
     },
     workspace_id: { type: ["integer", "null"] },
     created_by_user_id: { type: ["integer", "null"] },
@@ -337,7 +336,7 @@ const TOOLS = [
   {
     name: "create_link",
     description:
-      "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter. Also use it to create an \"add to calendar\" link or QR code for an event: pass calendar_event instead of url.",
+      "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter. Also use it to create a link for an event (title, date, time and place): pass calendar_event instead of url.",
     annotations: {
       title: "Create short link",
       openWorldHint: false,
@@ -455,7 +454,7 @@ const TOOLS = [
   },
   {
     name: "update_link",
-    description: "Update an existing Linkly link by its ID, including the details of an add-to-calendar event link (calendar_event).",
+    description: "Update an existing Linkly link by its ID, including the details of an event link (calendar_event).",
     inputSchema: {
       type: "object",
       properties: {
