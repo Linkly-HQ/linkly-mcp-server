@@ -161,24 +161,24 @@
     "create_link": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": true,
+        "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
         "read_only_justification": "creates a new link record",
-        "open_world_justification": "The tool itself only writes to the user's own Linkly workspace, but the links it creates reach an open, unbounded set of external destinations outside Linkly's control: a link can point at any web address the user supplies, and an event link hands visitors off to external calendar services (Google, Outlook, Microsoft 365, or a calendar file for Apple and other apps). Because its effects extend to independently controlled external systems, openWorldHint is true.",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
         "destructive_justification": "no data is permanently destroyed"
       }
     },
     "update_link": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": true,
+        "openWorldHint": false,
         "destructiveHint": true
       },
       "justifications": {
         "read_only_justification": "modifies an existing link",
-        "open_world_justification": "The tool itself only writes to the user's own Linkly workspace, but the links it creates reach an open, unbounded set of external destinations outside Linkly's control: a link can point at any web address the user supplies, and an event link hands visitors off to external calendar services (Google, Outlook, Microsoft 365, or a calendar file for Apple and other apps). Because its effects extend to independently controlled external systems, openWorldHint is true.",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
         "destructive_justification": "Overwrites fields on an existing link (such as its destination URL, slug, and settings), replacing the previous values in place — a destructive update, not additive."
       }
     },
