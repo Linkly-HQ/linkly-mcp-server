@@ -2179,6 +2179,11 @@ export default {
       target.searchParams.set("redirect_uri", `${SELF_ORIGIN}${CALLBACK_PATH}`);
       target.searchParams.set("response_type", "code");
       target.searchParams.set("state", authState);
+      // Let the consent screen say which app is asking. Both are self-declared
+      // by the client at /register (the host comes from its bound redirect_uri),
+      // so Linkly shows them as unverified. Older Phoenix builds ignore them.
+      if (clientName) target.searchParams.set("mcp_client_name", clientName);
+      if (redirectHost) target.searchParams.set("mcp_redirect_host", redirectHost);
       const scope = url.searchParams.get("scope");
       if (scope) target.searchParams.set("scope", scope);
 
