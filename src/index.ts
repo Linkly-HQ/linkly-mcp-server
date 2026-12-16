@@ -31,6 +31,10 @@ const LINK_OUTPUT = {
     slug: { type: ["string", "null"] },
     name: { type: ["string", "null"] },
     note: { type: ["string", "null"] },
+    folder: {
+      type: ["string", "null"],
+      description: "Name of the folder the link is filed in; null when it is not in one",
+    },
     metadata: {
       type: ["object", "null"],
       additionalProperties: true,
@@ -241,6 +245,11 @@ const TOOLS = [
           type: "string",
           description: "Search Query",
         },
+        folder: {
+          type: "string",
+          description:
+            "Only list the links filed in this folder, by name (not case-sensitive). A folder that doesn't exist returns no links.",
+        },
         sort_by: {
           type: "string",
           description: "Field to sort by",
@@ -315,6 +324,11 @@ const TOOLS = [
         note: {
           type: "string",
           description: "A private note about this link",
+        },
+        folder: {
+          type: "string",
+          description:
+            "Name of the folder to file the link in, to keep related links together. A name the workspace doesn't have yet creates the folder; names are not case-sensitive.",
         },
         metadata: {
           type: "object",
@@ -432,6 +446,11 @@ const TOOLS = [
         note: {
           type: "string",
           description: "New private note",
+        },
+        folder: {
+          type: ["string", "null"],
+          description:
+            "Name of the folder to move the link to (created if it is new; not case-sensitive), or null to take it out of its folder. Leave it out to keep the current folder.",
         },
         metadata: {
           type: "object",
@@ -1238,6 +1257,8 @@ async function handleToolCall(
       if (args.page_size != null)
         listParams.append("page_size", `${args.page_size}`);
       if (args.search != null) listParams.append("search", `${args.search}`);
+      if (args.folder != null && `${args.folder}` !== "")
+        listParams.append("filter[folder]", `${args.folder}`);
       if (args.sort_by != null) listParams.append("sort_by", `${args.sort_by}`);
       if (args.sort_dir != null)
         listParams.append("sort_dir", `${args.sort_dir}`);
