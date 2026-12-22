@@ -1018,7 +1018,735 @@ const TOOLS_BASE = [
       destructiveHint: true,
     },
   },
+  {
+    "name": "restore_links",
+    "description": "Restore deleted links. Use list_links with deleted=true to find them. Restored links work again on their original short URLs.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "IDs of the deleted links to restore"
+        }
+      },
+      "required": [
+        "ids"
+      ]
+    },
+    "annotations": {
+      "title": "Restore deleted links",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "bulk_create_or_update_links",
+    "description": "Create or update up to 1000 links in one call. Each item uses the same fields as create_link; include an `id` to update that link instead of creating one. Always succeeds at the request level: check each item's `status` in the response.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "links": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A link, with the same fields as create_link. Add `id` to update an existing link.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Set to update this existing link"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "The links to create or update"
+        }
+      },
+      "required": [
+        "links"
+      ]
+    },
+    "annotations": {
+      "title": "Create or update links in bulk",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": false,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "list_folders",
+    "description": "List the workspace's folders (id and name) and the maximum number of folders allowed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "title": "List folders",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "create_folder",
+    "description": "Create a folder to group links. Folders are flat (no nesting).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Folder name"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "annotations": {
+      "title": "Create folder",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": false,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "rename_folder",
+    "description": "Rename a folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer",
+          "description": "The folder's ID (from list_folders)"
+        },
+        "name": {
+          "type": "string",
+          "description": "New folder name"
+        }
+      },
+      "required": [
+        "folder_id",
+        "name"
+      ]
+    },
+    "annotations": {
+      "title": "Rename folder",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "delete_folder",
+    "description": "Delete a folder. The links inside it are NOT deleted; they just stop being in a folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "integer",
+          "description": "The folder's ID (from list_folders)"
+        }
+      },
+      "required": [
+        "folder_id"
+      ]
+    },
+    "annotations": {
+      "title": "Delete folder",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "destructiveHint": true
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "move_links_to_folder",
+    "description": "Move links into a folder by folder name (a new name creates the folder). Pass folder null to take the links out of their folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "IDs of the links to move (up to the API's per-request limit)"
+        },
+        "folder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Folder name to move the links into, or null to remove them from any folder"
+        }
+      },
+      "required": [
+        "ids",
+        "folder"
+      ]
+    },
+    "annotations": {
+      "title": "Move links to a folder",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "get_link_history",
+    "description": "Get the edit, delete and restore history of one link (newest first, paged). Link creation is not logged; the link itself records who created it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "link_id": {
+          "type": "integer",
+          "description": "The link ID"
+        },
+        "before": {
+          "type": "string",
+          "description": "Cursor from the previous page's response to get older events"
+        }
+      },
+      "required": [
+        "link_id"
+      ]
+    },
+    "annotations": {
+      "title": "Get link history",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "get_qr_code",
+    "description": "Get a link's QR code as a PNG image. Uses the link's saved QR styling, which the optional arguments can override.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "link_id": {
+          "type": "integer",
+          "description": "The link ID"
+        },
+        "size": {
+          "type": "integer",
+          "description": "Image size in pixels"
+        },
+        "fgColor": {
+          "type": "string",
+          "description": "Foreground colour, e.g. #000000"
+        },
+        "bgColor": {
+          "type": "string",
+          "description": "Background colour, e.g. #ffffff"
+        },
+        "qrStyle": {
+          "type": "string",
+          "description": "Dot style, e.g. squares or dots"
+        },
+        "eyeStyle": {
+          "type": "string",
+          "description": "Corner eye style"
+        },
+        "eyeColorInner": {
+          "type": "string",
+          "description": "Inner eye colour"
+        },
+        "eyeColorOuter": {
+          "type": "string",
+          "description": "Outer eye colour"
+        }
+      },
+      "required": [
+        "link_id"
+      ]
+    },
+    "annotations": {
+      "title": "Get QR code",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "report_conversion",
+    "description": "Report a conversion (a signup, purchase or other outcome) so it is attributed to the link that drove it. Reporting the same event_id twice does not create a second conversion.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "event_name": {
+          "type": "string",
+          "description": "What happened, e.g. purchase, signup, trial_started"
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "lead",
+            "sale",
+            "custom"
+          ],
+          "description": "lead establishes customer identity, sale records revenue. Defaults to custom."
+        },
+        "amount_cents": {
+          "type": "integer",
+          "description": "Value in the smallest currency unit. May be negative to record a refund or chargeback."
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 currency code. Defaults to USD."
+        },
+        "event_id": {
+          "type": "string",
+          "description": "Your identifier for this event, used as an idempotency key"
+        },
+        "external_id": {
+          "type": "string",
+          "description": "Your identifier for the customer. Send it on every event: it links a later sale back to the click behind the signup."
+        },
+        "linkly_cid": {
+          "type": "string",
+          "description": "The attribution token captured from the landing page URL. Omit if unavailable."
+        },
+        "occurred_at": {
+          "type": "string",
+          "description": "When it happened (ISO 8601). Defaults to now."
+        },
+        "country": {
+          "type": "string",
+          "description": "Two-letter country code of the customer. Supply it for server-side reports."
+        },
+        "visitor_ip": {
+          "type": "string",
+          "description": "The customer's IP, if your server has it. Never returned by the API; sending it asserts you have a lawful basis to share it."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Arbitrary JSON, up to 10,000 bytes"
+        }
+      },
+      "required": [
+        "event_name"
+      ]
+    },
+    "annotations": {
+      "title": "Report a conversion",
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "list_conversions",
+    "description": "List the workspace's conversions, newest first. With `after` or `since` they come oldest first, for paging through the full history.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "description": "How many to return (default 100)"
+        },
+        "after": {
+          "type": "string",
+          "description": "Cursor from the previous page: return conversions after it, oldest first"
+        },
+        "since": {
+          "type": "string",
+          "description": "Only conversions since this ISO 8601 time, oldest first"
+        }
+      },
+      "required": []
+    },
+    "annotations": {
+      "title": "List conversions",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "conversions_daily",
+    "description": "Conversions per day, with the same click filters as the analytics tools applied (country, platform, ISP, referrer, bots, link).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Start date YYYY-MM-DD"
+        },
+        "to": {
+          "type": "string",
+          "description": "End date YYYY-MM-DD"
+        },
+        "link_id": {
+          "type": "integer",
+          "description": "Filter by one link"
+        },
+        "country": {
+          "type": "string",
+          "description": "Filter by country code"
+        },
+        "platform": {
+          "type": "string",
+          "description": "Filter by platform"
+        },
+        "bots": {
+          "type": "string",
+          "enum": [
+            "include",
+            "exclude",
+            "only"
+          ],
+          "description": "Bot filtering"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "annotations": {
+      "title": "Conversions per day",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "conversions_by_link",
+    "description": "Conversions and revenue per link: which links drive results. Takes the same filters as conversions_daily.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Start date YYYY-MM-DD"
+        },
+        "to": {
+          "type": "string",
+          "description": "End date YYYY-MM-DD"
+        },
+        "country": {
+          "type": "string",
+          "description": "Filter by country code"
+        },
+        "platform": {
+          "type": "string",
+          "description": "Filter by platform"
+        },
+        "bots": {
+          "type": "string",
+          "enum": [
+            "include",
+            "exclude",
+            "only"
+          ],
+          "description": "Bot filtering"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "annotations": {
+      "title": "Conversions by link",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
+  {
+    "name": "conversion_readiness",
+    "description": "Check whether conversion tracking is set up: which destination domains are reporting conversions from the tracking script, and which rely on an integration (Shopify, Stripe, Calendly).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "title": "Conversion tracking readiness",
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "destructiveHint": false
+    },
+    outputSchema: OBJECT_OUTPUT,
+  },
 ] as const;
+
+/**
+ * Fields the API accepts that the tool definitions above don't declare. Merged
+ * into the published schemas below so clients no longer drop them.
+ */
+const EXTRA_INPUTS: Record<string, Record<string, unknown>> = {
+  "create_link": {
+    "body_tags": {
+      "type": "string",
+      "description": "Custom HTML added to the end of the body of the link's landing page (for example a tracking snippet). Raw HTML; only use content you trust."
+    },
+    "head_tags": {
+      "type": "string",
+      "description": "Custom HTML added to the <head> of the link's landing page (for example a tracking snippet). Raw HTML; only use content you trust."
+    },
+    "domain_id": {
+      "type": "integer",
+      "description": "ID of the custom domain, as an alternative to passing the domain name. It must belong to the workspace you are acting in (see list_domains)."
+    },
+    "expiry_clicks": {
+      "type": "integer",
+      "description": "Expire the link after this many human clicks (bots, crawlers and link previews are not counted)"
+    },
+    "linkify_words": {
+      "type": "string",
+      "description": "Words on the destination page to turn into links"
+    },
+    "privacy_mode": {
+      "type": "boolean",
+      "description": "Record clicks without personal data (no IP, location, network, user agent, referrer or query parameters). Paid plans only."
+    },
+    "public_analytics": {
+      "type": "boolean",
+      "description": "Make the link's analytics publicly viewable"
+    },
+    "qr_styles": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "QR code styling options saved with the link (colours, dot style, logo and so on)"
+    },
+    "replacements": {
+      "type": "string",
+      "description": "Text replacement rules applied to the destination page"
+    },
+    "skip_social_crawler_tracking": {
+      "type": "boolean",
+      "description": "Don't count social media crawlers and link-preview fetches as visits"
+    },
+    "sticky_rotator": {
+      "type": "boolean",
+      "description": "Rotator links only: send a returning visitor to the same destination as last time, remembered in a cookie"
+    },
+    "tiktok_pixel_id": {
+      "type": "string",
+      "description": "TikTok Pixel ID to fire when the link is clicked"
+    },
+    "webhooks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Webhook URLs that receive this link's click events"
+    }
+  },
+  "update_link": {
+    "body_tags": {
+      "type": "string",
+      "description": "Custom HTML added to the end of the body of the link's landing page (for example a tracking snippet). Raw HTML; only use content you trust."
+    },
+    "head_tags": {
+      "type": "string",
+      "description": "Custom HTML added to the <head> of the link's landing page (for example a tracking snippet). Raw HTML; only use content you trust."
+    },
+    "domain_id": {
+      "type": "integer",
+      "description": "ID of the custom domain, as an alternative to passing the domain name. It must belong to the workspace you are acting in (see list_domains)."
+    },
+    "expiry_clicks": {
+      "type": "integer",
+      "description": "Expire the link after this many human clicks (bots, crawlers and link previews are not counted)"
+    },
+    "linkify_words": {
+      "type": "string",
+      "description": "Words on the destination page to turn into links"
+    },
+    "privacy_mode": {
+      "type": "boolean",
+      "description": "Record clicks without personal data (no IP, location, network, user agent, referrer or query parameters). Paid plans only."
+    },
+    "public_analytics": {
+      "type": "boolean",
+      "description": "Make the link's analytics publicly viewable"
+    },
+    "qr_styles": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "QR code styling options saved with the link (colours, dot style, logo and so on)"
+    },
+    "replacements": {
+      "type": "string",
+      "description": "Text replacement rules applied to the destination page"
+    },
+    "skip_social_crawler_tracking": {
+      "type": "boolean",
+      "description": "Don't count social media crawlers and link-preview fetches as visits"
+    },
+    "sticky_rotator": {
+      "type": "boolean",
+      "description": "Rotator links only: send a returning visitor to the same destination as last time, remembered in a cookie"
+    },
+    "tiktok_pixel_id": {
+      "type": "string",
+      "description": "TikTok Pixel ID to fire when the link is clicked"
+    },
+    "webhooks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Webhook URLs that receive this link's click events"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Custom domain for the short link as a bare hostname, e.g. \"go.example.com\" (no https://, no trailing /). Must belong to the workspace you are acting in. Changing the domain or slug changes the link's short URL."
+    },
+    "slug": {
+      "type": "string",
+      "description": "Custom slug for the link (must start with /). Only valid together with a domain. Changing it changes the link's short URL."
+    }
+  },
+  "get_analytics": {
+    "referer": {
+      "type": "string",
+      "description": "Filter by referrer domain (e.g. 'news.ycombinator.com')"
+    },
+    "isp": {
+      "type": "string",
+      "description": "Filter by Internet Service Provider name"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "IANA timezone for date calculations (e.g. 'Europe/London')"
+    },
+    "link_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Filter by several link IDs at once"
+    }
+  },
+  "get_analytics_by": {
+    "browser": {
+      "type": "string",
+      "description": "Filter by browser name"
+    },
+    "referer": {
+      "type": "string",
+      "description": "Filter by referrer domain (e.g. 'news.ycombinator.com')"
+    },
+    "isp": {
+      "type": "string",
+      "description": "Filter by Internet Service Provider name"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "IANA timezone for date calculations (e.g. 'Europe/London')"
+    },
+    "link_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Filter by several link IDs at once"
+    }
+  },
+  "export_clicks": {
+    "browser": {
+      "type": "string",
+      "description": "Filter by browser name"
+    },
+    "unique": {
+      "type": "boolean",
+      "description": "Count unique clicks only (by IP)"
+    },
+    "referer": {
+      "type": "string",
+      "description": "Filter by referrer domain (e.g. 'news.ycombinator.com')"
+    },
+    "isp": {
+      "type": "string",
+      "description": "Filter by Internet Service Provider name"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "IANA timezone for date calculations (e.g. 'Europe/London')"
+    },
+    "link_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Filter by several link IDs at once"
+    }
+  },
+  "list_links": {
+    "deleted": {
+      "type": "boolean",
+      "description": "List soft-deleted (trashed) links instead of active ones. Use restore_links to bring them back."
+    },
+    "domain": {
+      "type": "string",
+      "description": "Only links on this exact domain (bare hostname)"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Only links with this exact slug (starts with /)"
+    },
+    "utm_source": {
+      "type": "string",
+      "description": "Only links with this exact utm_source"
+    },
+    "utm_medium": {
+      "type": "string",
+      "description": "Only links with this exact utm_medium"
+    },
+    "utm_campaign": {
+      "type": "string",
+      "description": "Only links with this exact utm_campaign"
+    },
+    "utm_term": {
+      "type": "string",
+      "description": "Only links with this exact utm_term"
+    },
+    "utm_content": {
+      "type": "string",
+      "description": "Only links with this exact utm_content"
+    }
+  }
+};
 
 /**
  * Tools that act inside one workspace. A connection may be granted several
@@ -1045,6 +1773,20 @@ const WORKSPACE_SCOPED_TOOLS = new Set<string>([
   "list_webhooks",
   "subscribe_webhook",
   "unsubscribe_webhook",
+  "restore_links",
+  "bulk_create_or_update_links",
+  "list_folders",
+  "create_folder",
+  "rename_folder",
+  "delete_folder",
+  "move_links_to_folder",
+  "get_link_history",
+  "get_qr_code",
+  "report_conversion",
+  "list_conversions",
+  "conversions_daily",
+  "conversions_by_link",
+  "conversion_readiness",
 ]);
 
 const WORKSPACE_ID_INPUT = {
@@ -1053,20 +1795,22 @@ const WORKSPACE_ID_INPUT = {
     "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed.",
 } as const;
 
-const TOOLS = TOOLS_BASE.map((tool) =>
-  WORKSPACE_SCOPED_TOOLS.has(tool.name)
-    ? {
-        ...tool,
-        inputSchema: {
-          ...tool.inputSchema,
-          properties: {
-            ...tool.inputSchema.properties,
-            workspace_id: WORKSPACE_ID_INPUT,
-          },
-        },
-      }
-    : tool
-);
+const TOOLS = TOOLS_BASE.map((tool) => {
+  const scoped = WORKSPACE_SCOPED_TOOLS.has(tool.name);
+  const extra = EXTRA_INPUTS[tool.name];
+  if (!scoped && !extra) return tool;
+  return {
+    ...tool,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: {
+        ...tool.inputSchema.properties,
+        ...extra,
+        ...(scoped ? { workspace_id: WORKSPACE_ID_INPUT } : {}),
+      },
+    },
+  };
+});
 
 function jsonRpcResponse(id: any, result: any) {
   return { jsonrpc: "2.0", id, result };
@@ -1279,6 +2023,61 @@ function cachedWorkspaces(
 }
 
 /**
+ * Append the click filters present in `a` to a query string. `link_ids` goes
+ * out hyphen-separated, as the API expects; unset and false values are skipped.
+ */
+function appendClickFilters(params: URLSearchParams, a: any, keys: string[]) {
+  for (const key of keys) {
+    const value = a[key];
+    if (value === undefined || value === null || value === "" || value === false)
+      continue;
+    params.append(key, Array.isArray(value) ? value.join("-") : `${value}`);
+  }
+}
+
+const CLICK_FILTER_KEYS = [
+  "start",
+  "end",
+  "link_id",
+  "link_ids",
+  "country",
+  "platform",
+  "browser",
+  "referer",
+  "isp",
+  "timezone",
+  "unique",
+  "bots",
+];
+
+/** A client-side mistake (HTTP 400 semantics) the model can read and fix. */
+function badRequest(message: string): LinklyApiError {
+  const err = new LinklyApiError(message);
+  err.status = 400;
+  err.body = message;
+  return err;
+}
+
+/** Fetch a binary (image) response from the Linkly API as base64. */
+async function callLinklyBinary(token: string, path: string) {
+  const resp = await fetch(`https://app.linklyhq.com${path}`, {
+    headers: { Authorization: token, Accept: "image/png" },
+  });
+  if (!resp.ok) {
+    const err = new LinklyApiError(`Linkly API ${resp.status}:`);
+    err.status = resp.status;
+    err.body = await resp.text();
+    throw err;
+  }
+  const bytes = new Uint8Array(await resp.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/**
  * When a connection can reach several workspaces, say which one a result came
  * from, so the model (and the user) never has to guess where a change landed.
  * Adds one text item to a successful JSON tool result; anything else (single
@@ -1448,6 +2247,20 @@ async function handleToolCall(
       if (args.sort_by != null) listParams.append("sort_by", `${args.sort_by}`);
       if (args.sort_dir != null)
         listParams.append("sort_dir", `${args.sort_dir}`);
+      const la = args as any;
+      if (la.deleted) listParams.append("deleted", "true");
+      for (const key of [
+        "domain",
+        "slug",
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_term",
+        "utm_content",
+      ]) {
+        if (la[key] != null && `${la[key]}` !== "")
+          listParams.append(`filter[${key}]`, `${la[key]}`);
+      }
       const listQs = listParams.toString();
       const result = await apiRequest(
         token,
@@ -1505,15 +2318,8 @@ async function handleToolCall(
     case "get_analytics": {
       const params = new URLSearchParams();
       const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
-      if (args.start) params.append("start", `${args.start}`);
-      if (args.end) params.append("end", `${args.end}`);
-      if (args.link_id) params.append("link_id", `${args.link_id}`);
-      if (args.frequency) params.append("frequency", `${args.frequency}`);
-      if (args.country) params.append("country", `${args.country}`);
-      if (args.platform) params.append("platform", `${args.platform}`);
-      if (args.browser) params.append("browser", `${args.browser}`);
-      if (args.unique) params.append("unique", `${args.unique}`);
-      if (args.bots) params.append("bots", `${args.bots}`);
+      if ((args as any).frequency) params.append("frequency", `${(args as any).frequency}`);
+      appendClickFilters(params, args, CLICK_FILTER_KEYS);
 
       const queryString = params.toString();
       const url = `/api/v1/workspace/${workspaceID[0].id}/clicks${
@@ -1527,13 +2333,7 @@ async function handleToolCall(
       const params = new URLSearchParams();
       const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       params.append("counter", `${args.counter}`);
-      if (args.start) params.append("start", `${args.start}`);
-      if (args.end) params.append("end", `${args.end}`);
-      if (args.link_id) params.append("link_id", `${args.link_id}`);
-      if (args.country) params.append("country", `${args.country}`);
-      if (args.platform) params.append("platform", `${args.platform}`);
-      if (args.unique) params.append("unique", `${args.unique}`);
-      if (args.bots) params.append("bots", `${args.bots}`);
+      appendClickFilters(params, args, CLICK_FILTER_KEYS);
 
       const url = `/api/v1/workspace/${workspaceID[0].id}/clicks/counters/${
         args.counter
@@ -1546,12 +2346,7 @@ async function handleToolCall(
       const params = new URLSearchParams();
       const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       params.append("format", "json");
-      if (args.start) params.append("start", `${args.start}`);
-      if (args.end) params.append("end", `${args.end}`);
-      if (args.link_id) params.append("link_id", `${args.link_id}`);
-      if (args.country) params.append("country", `${args.country}`);
-      if (args.platform) params.append("platform", `${args.platform}`);
-      if (args.bots) params.append("bots", `${args.bots}`);
+      appendClickFilters(params, args, CLICK_FILTER_KEYS);
 
       const url = `/api/v1/workspace/${
         workspaceID[0].id
@@ -1697,6 +2492,186 @@ async function handleToolCall(
         ),
         { headers: { "Content-Type": "application/json" } }
       );
+    }
+    // Restore, bulk, folders, history, QR codes
+    case "restore_links": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const result = await apiRequest(
+        token,
+        "POST",
+        `/api/v1/workspace/${ws[0].id}/links/restore`,
+        { ids: a.ids }
+      );
+      return toolResult(id, result);
+    }
+    case "bulk_create_or_update_links": {
+      const a = args as any;
+      if (!Array.isArray(a.links) || a.links.length === 0)
+        throw badRequest("links must be a non-empty array of link objects.");
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const result = await apiRequest(
+        token,
+        "POST",
+        `/api/v1/links?workspace_id=${ws[0].id}`,
+        a.links
+      );
+      return toolResult(id, result);
+    }
+    case "list_folders": {
+      const ws = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
+      const result = await apiRequest(
+        token,
+        "GET",
+        `/api/v1/workspace/${ws[0].id}/folders`
+      );
+      return toolResult(id, result);
+    }
+    case "create_folder": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const result = await apiRequest(
+        token,
+        "POST",
+        `/api/v1/workspace/${ws[0].id}/folders`,
+        { name: a.name }
+      );
+      return toolResult(id, result);
+    }
+    case "rename_folder": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const result = await apiRequest(
+        token,
+        "PATCH",
+        `/api/v1/workspace/${ws[0].id}/folders/${a.folder_id}`,
+        { name: a.name }
+      );
+      return toolResult(id, result);
+    }
+    case "delete_folder": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const result = await apiRequest(
+        token,
+        "DELETE",
+        `/api/v1/workspace/${ws[0].id}/folders/${a.folder_id}`
+      );
+      return toolResult(id, result ?? { ok: true });
+    }
+    case "move_links_to_folder": {
+      const a = args as any;
+      // The API treats a missing folder as a malformed request, never as "unfile
+      // these links"; require the caller to say so explicitly with null.
+      if (a.folder === undefined)
+        throw badRequest(
+          "folder is required: pass a folder name, or null to take the links out of their folder."
+        );
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const result = await apiRequest(
+        token,
+        "POST",
+        `/api/v1/workspace/${ws[0].id}/links/move`,
+        { ids: a.ids, folder: a.folder }
+      );
+      return toolResult(id, result);
+    }
+    case "get_link_history": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const qs = a.before ? `?before=${encodeURIComponent(`${a.before}`)}` : "";
+      const result = await apiRequest(
+        token,
+        "GET",
+        `/api/v1/workspace/${ws[0].id}/links/${a.link_id}/history${qs}`
+      );
+      return toolResult(id, result);
+    }
+    case "get_qr_code": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const params = new URLSearchParams({ workspace_id: `${ws[0].id}` });
+      for (const key of [
+        "size",
+        "fgColor",
+        "bgColor",
+        "qrStyle",
+        "eyeStyle",
+        "eyeColorInner",
+        "eyeColorOuter",
+      ]) {
+        if (a[key] != null && `${a[key]}` !== "") params.append(key, `${a[key]}`);
+      }
+      const data = await callLinklyBinary(
+        token,
+        `/api/v1/link/${a.link_id}/qr/png?${params.toString()}`
+      );
+      return new Response(
+        JSON.stringify(
+          jsonRpcResponse(id, {
+            content: [
+              { type: "image", data, mimeType: "image/png" },
+              { type: "text", text: `QR code for link ${a.link_id}` },
+            ],
+            isError: false,
+          })
+        ),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Conversions
+    case "report_conversion": {
+      const { workspace_id: requested, ...body } = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, requested);
+      const result = await apiRequest(
+        token,
+        "POST",
+        `/api/v1/conversions?workspace_id=${ws[0].id}`,
+        body
+      );
+      return toolResult(id, result);
+    }
+    case "list_conversions": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const params = new URLSearchParams({ workspace_id: `${ws[0].id}` });
+      for (const key of ["limit", "after", "since"]) {
+        if (a[key] != null && `${a[key]}` !== "") params.append(key, `${a[key]}`);
+      }
+      const result = await apiRequest(
+        token,
+        "GET",
+        `/api/v1/conversions?${params.toString()}`
+      );
+      return toolResult(id, result);
+    }
+    case "conversions_daily":
+    case "conversions_by_link": {
+      const a = args as any;
+      const ws = await resolveWorkspaces(token, logCtx, a.workspace_id);
+      const params = new URLSearchParams({
+        workspace_id: `${ws[0].id}`,
+        from: `${a.from}`,
+        to: `${a.to}`,
+      });
+      appendClickFilters(params, a, ["link_id", "country", "platform", "bots"]);
+      const path = name === "conversions_daily" ? "daily" : "by_link";
+      const result = await apiRequest(
+        token,
+        "GET",
+        `/api/v1/conversions/${path}?${params.toString()}`
+      );
+      return toolResult(id, result);
+    }
+    case "conversion_readiness": {
+      const ws = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
+      const result = await apiRequest(
+        token,
+        "GET",
+        `/api/v1/conversions/readiness?workspace_id=${ws[0].id}`
+      );
+      return toolResult(id, result);
     }
     default:
       return new Response(
