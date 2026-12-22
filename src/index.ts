@@ -161,7 +161,7 @@ const TOOLS_BASE = [
   {
     name: "list_workspaces",
     description:
-      "List the workspaces this connection can access. The first is the default; pass another one's id as workspace_id to the other tools to act in it.",
+      "List the workspaces this connection can access (id and name). The first is the default; pass another one's id as workspace_id to the workspace-scoped tools to act in it. Domains and links belong to one workspace each.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -1274,6 +1274,65 @@ async function noteWorkspace(
     });
   } catch {
     return response;
+  }
+}
+
+/**
+ * Server instructions sent at `initialize`. The static text always goes out. If
+ * the client already presented its token, the connection's workspaces are
+ * appended so the agent knows up front which ones exist and which is the
+ * default. That lookup is best effort and bounded: a slow or failing API must
+ * never hold up or break the handshake, so any problem falls back to the
+ * static text alone.
+ */
+const BASE_INSTRUCTIONS =
+  "Linkly is a link-management and analytics platform. Use these tools to create, update, search, and delete short links; manage custom domains and favicons; configure click webhooks; and read click analytics and exports. " +
+  "A connection can be authorised for one or several Linkly workspaces. Call list_workspaces first to see which: the first is the default, and every workspace-scoped tool (create_link, list_links, search_links, list_domains, analytics, webhooks, etc.) takes an optional workspace_id to act in another one. " +
+  "Links and domains belong to a single workspace, so a domain from one workspace cannot be used in another. If the user names a workspace, brand or domain that is not the default, pass its workspace_id rather than assuming; if it is unclear which workspace they mean, ask. Results say which workspace they came from when there is more than one. " +
+  "Find a link's id with search_links or list_links before calling get_link, update_link, or delete_link.";
+
+const INSTRUCTIONS_LOOKUP_TIMEOUT_MS = 1500;
+
+// Workspace names are user-controlled text going into the agent's
+// instructions: keep them to a short single line of plain characters.
+function cleanWorkspaceName(name: unknown): string {
+  return String(name ?? "")
+    .replace(/[\p{C}\p{Zl}\p{Zp}]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+}
+
+async function buildInstructions(
+  authorization: string | null,
+  logCtx: LogContext
+): Promise<string> {
+  if (!authorization) return BASE_INSTRUCTIONS;
+  try {
+    const workspaces = await Promise.race([
+      cachedWorkspaces(authorization, logCtx),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error("workspace lookup timed out")),
+          INSTRUCTIONS_LOOKUP_TIMEOUT_MS
+        )
+      ),
+    ]);
+    if (!Array.isArray(workspaces) || workspaces.length < 2) {
+      return BASE_INSTRUCTIONS;
+    }
+    const list = workspaces
+      .slice(0, 25)
+      .map(
+        (w, i) =>
+          `${JSON.stringify(cleanWorkspaceName(w.name))} (id ${w.id})${
+            i === 0 ? " [default]" : ""
+          }`
+      )
+      .join(", ");
+    return `${BASE_INSTRUCTIONS} This connection can access ${workspaces.length} workspaces: ${list}.`;
+  } catch {
+    return BASE_INSTRUCTIONS;
   }
 }
 
@@ -2519,8 +2578,10 @@ export default {
                     { src: "https://mcp.linklyhq.com/icons/icon-256x256.png", mimeType: "image/png", size: "256x256" },
                   ],
                 },
-                instructions:
-                  "Linkly is a link-management and analytics platform. Use these tools to create, update, search, and delete short links; manage custom domains and favicons; configure click webhooks; and read click analytics and exports for the authenticated user's workspace. All actions run against the current OAuth-authenticated workspace (see list_workspaces). Find a link's id with search_links or list_links before calling get_link, update_link, or delete_link.",
+                instructions: await buildInstructions(
+                  request.headers.get("Authorization"),
+                  logCtx
+                ),
               })
             ),
             { headers: { "Content-Type": "application/json" } }
