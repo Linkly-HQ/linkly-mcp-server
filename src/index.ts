@@ -340,7 +340,7 @@ const TOOLS_BASE = [
         domain: {
           type: "string",
           description:
-            "Custom domain for the short link (without trailing /). Must be a domain that already belongs to this workspace — call list_domains to get valid values. Required whenever slug is set.",
+            "Custom domain for the short link as a bare hostname, e.g. \"go.example.com\" (no https://, no trailing /). Must be a domain that already belongs to the workspace you are acting in (pass workspace_id if it is not the default) — call list_domains for that workspace to get valid values. Required whenever slug is set.",
         },
         slug: {
           type: "string",
