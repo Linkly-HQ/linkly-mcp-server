@@ -67,7 +67,7 @@ claude mcp add --transport http linkly https://mcp.linklyhq.com
 | Tool | Description |
 |------|-------------|
 | `create_link` | Create a new short link |
-| `update_link` | Update an existing link |
+| `update_link` | Update an existing link, including its domain and slug |
 | `delete_link` | Delete a link |
 | `get_link` | Get link details |
 | `list_workspaces` | List the workspaces this connection can use (first is the default) |
@@ -87,6 +87,20 @@ claude mcp add --transport http linkly https://mcp.linklyhq.com
 | `list_link_webhooks` | List link-specific webhooks |
 | `subscribe_link_webhook` | Add a link webhook |
 | `unsubscribe_link_webhook` | Remove a link webhook |
+| `restore_links` | Restore deleted links (find them with `list_links` `deleted: true`) |
+| `bulk_create_or_update_links` | Create or update up to 1000 links in one call |
+| `get_link_history` | Edit, delete and restore history of a link |
+| `get_qr_code` | A link's QR code as a PNG image |
+| `list_folders` | List the workspace's folders |
+| `create_folder` | Create a folder |
+| `rename_folder` | Rename a folder |
+| `delete_folder` | Delete a folder (its links are kept) |
+| `move_links_to_folder` | Move links into a folder, or out of any folder |
+| `report_conversion` | Report a conversion (signup, sale, custom) |
+| `list_conversions` | List conversions |
+| `conversions_daily` | Conversions per day, with click filters |
+| `conversions_by_link` | Conversions and revenue per link |
+| `conversion_readiness` | Whether conversion tracking is set up |
 
 Every tool that works inside a workspace takes an optional `workspace_id`. A connection can be authorised for several workspaces (tick them on the Linkly approval screen); the first is the default, and `list_workspaces` shows them all. `create_link` and `update_link` also accept `rules` (country, device and rotator redirects); on update it replaces the whole rule list.
 
@@ -133,7 +147,7 @@ OpenAI freezes a metadata **snapshot** at publish time and does **not** auto-det
 4. Drag `chatgpt-app-submission.json` onto the form (top of the page) to fill the justifications.
 5. Review **Testing**, then **Submit**. The published version keeps running against the live server until the new one is approved.
 
-Keep this file in sync with the worker whenever tools are added/removed or their `readOnlyHint`/`destructiveHint` change. The destructive flag is `true` only for the 5 genuinely destructive tools (`delete_link`, `delete_domain`, `batchDeleteLinks`, `unsubscribe_webhook`, `unsubscribe_link_webhook`); creates/updates/subscribes are additive (`false`).
+Keep this file in sync with the worker whenever tools are added/removed or their `readOnlyHint`/`destructiveHint` change. The destructive flag is `true` only for the genuinely destructive tools (`delete_folder`, `delete_link`, `delete_domain`, `batchDeleteLinks`, `unsubscribe_webhook`, `unsubscribe_link_webhook`); creates/updates/subscribes are additive (`false`).
 
 ## License
 
