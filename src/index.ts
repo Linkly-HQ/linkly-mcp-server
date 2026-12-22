@@ -140,6 +140,33 @@ function toolResult(id: any, result: any) {
   );
 }
 
+const RULES_INPUT = {
+  type: "array",
+  description:
+    "Redirect rules for the link: country (geo) redirects, device redirects, or a rotator. On update this REPLACES the link's whole rule list, so to change or remove one rule, read the link first (get_link), then send every rule you want to keep. Send an empty array [] to remove all rules. Omit to leave the existing rules unchanged. Rule types: {\"what\":\"country\",\"matches\":\"US\",\"url\":\"https://...\"} sends visitors from that country (ISO 3166 alpha-2 code) to url; {\"what\":\"platform\",\"matches\":\"ios\",\"url\":\"https://...\"} by device (ios, android, windows, mac, ...); {\"what\":\"rotator\",\"percentage\":50,\"url\":\"https://...\"} splits traffic by percentage (rotator percentages should total 100).",
+  items: {
+    type: "object",
+    properties: {
+      what: {
+        type: "string",
+        enum: ["country", "platform", "rotator"],
+        description: "What the rule tests: country, platform (device) or rotator",
+      },
+      url: { type: "string", description: "Where matching visitors are sent" },
+      matches: {
+        type: "string",
+        description:
+          "Country code (e.g. US) or platform (e.g. ios, android). Not used by rotator rules",
+      },
+      percentage: {
+        type: "integer",
+        description: "Rotator rules only: share of traffic (0-100)",
+      },
+    },
+    required: ["what", "url"],
+  },
+} as const;
+
 const TOOLS_BASE = [
   {
     name: "test_authentication",
@@ -419,6 +446,7 @@ const TOOLS_BASE = [
           type: "string",
           description: "Fallback URL after expiry (404 if blank)",
         },
+        rules: RULES_INPUT,
       },
       required: ["url"],
     },
@@ -495,6 +523,7 @@ const TOOLS_BASE = [
           type: "string",
           description: "Fallback URL after expiry",
         },
+        rules: RULES_INPUT,
       },
       required: ["link_id"],
     },
