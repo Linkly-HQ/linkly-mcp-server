@@ -1,6 +1,6 @@
 import { fetchWithRetry, RetrySlots } from "./retry";
 
-type Tool = (typeof TOOLS)[number];
+type Tool = (typeof TOOLS_BASE)[number];
 
 type ToolInputMap = {
   [T in Tool as T["name"]]: T["inputSchema"]["properties"];
@@ -140,7 +140,7 @@ function toolResult(id: any, result: any) {
   );
 }
 
-const TOOLS = [
+const TOOLS_BASE = [
   {
     name: "test_authentication",
     description: "Test API Authentication",
@@ -160,7 +160,8 @@ const TOOLS = [
   },
   {
     name: "list_workspaces",
-    description: "Return details of authenticated workspace",
+    description:
+      "List the workspaces this connection can access. The first is the default; pass another one's id as workspace_id to the other tools to act in it.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -990,6 +991,54 @@ const TOOLS = [
   },
 ] as const;
 
+/**
+ * Tools that act inside one workspace. A connection may be granted several
+ * workspaces, so each of these accepts an optional `workspace_id` (default: the
+ * first workspace from list_workspaces). Added here rather than on each tool so
+ * the description stays identical everywhere.
+ */
+const WORKSPACE_SCOPED_TOOLS = new Set<string>([
+  "update_workspace",
+  "create_link",
+  "update_link",
+  "list_links",
+  "batchDeleteLinks",
+  "delete_link",
+  "get_clicks",
+  "get_analytics",
+  "get_analytics_by",
+  "export_clicks",
+  "list_domains",
+  "create_domain",
+  "delete_domain",
+  "update_domain_favicon",
+  "search_links",
+  "list_webhooks",
+  "subscribe_webhook",
+  "unsubscribe_webhook",
+]);
+
+const WORKSPACE_ID_INPUT = {
+  type: "integer",
+  description:
+    "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed.",
+} as const;
+
+const TOOLS = TOOLS_BASE.map((tool) =>
+  WORKSPACE_SCOPED_TOOLS.has(tool.name)
+    ? {
+        ...tool,
+        inputSchema: {
+          ...tool.inputSchema,
+          properties: {
+            ...tool.inputSchema.properties,
+            workspace_id: WORKSPACE_ID_INPUT,
+          },
+        },
+      }
+    : tool
+);
+
 function jsonRpcResponse(id: any, result: any) {
   return { jsonrpc: "2.0", id, result };
 }
@@ -1111,13 +1160,17 @@ async function callLinkly(
 type LogContext = {
   workspace_id?: number;
   workspace_name?: string;
+  /** Set when the connection can reach more than one workspace. */
+  workspace_count?: number;
   /** API re-sends made while handling this call (rate limits, transient 5xx). */
   retries?: number;
 };
 
 /**
- * Resolve the workspace a tool acts on. Every tool but list_workspaces treats
- * the first workspace as the active one, so this was duplicated 18 times.
+ * Resolve the workspace a tool acts on. A connection can be granted several
+ * workspaces; the first one /api/v1/workspaces returns is the default, and a
+ * tool call may name another with `workspace_id`. The chosen workspace is
+ * returned first, so callers keep using `workspaces[0]`.
  *
  * Recording the id on logCtx here is what makes log events attributable to a
  * workspace: it is not present on the incoming request, and is only learned by
@@ -1125,12 +1178,29 @@ type LogContext = {
  */
 async function resolveWorkspaces(
   token: string,
-  logCtx?: LogContext
+  logCtx?: LogContext,
+  requestedId?: unknown
 ): Promise<{ id: number; name: string }[]> {
-  const workspaces = await cachedWorkspaces(token, logCtx);
+  let workspaces = await cachedWorkspaces(token, logCtx);
+  if (requestedId !== undefined && requestedId !== null && requestedId !== "") {
+    const chosen = workspaces.find((w) => w.id === Number(requestedId));
+    if (!chosen) {
+      const err = new LinklyApiError(
+        `workspace_id ${requestedId} is not one of this connection's workspaces. ` +
+          `Call list_workspaces to see them: ${workspaces
+            .map((w) => `${w.name} (${w.id})`)
+            .join(", ")}.`
+      );
+      err.status = 400;
+      err.body = err.message;
+      throw err;
+    }
+    workspaces = [chosen, ...workspaces.filter((w) => w !== chosen)];
+  }
   if (logCtx) {
     logCtx.workspace_id = workspaces?.[0]?.id;
     logCtx.workspace_name = workspaces?.[0]?.name;
+    logCtx.workspace_count = workspaces?.length;
   }
   return workspaces;
 }
@@ -1179,6 +1249,34 @@ function cachedWorkspaces(
   return promise;
 }
 
+/**
+ * When a connection can reach several workspaces, say which one a result came
+ * from, so the model (and the user) never has to guess where a change landed.
+ * Adds one text item to a successful JSON tool result; anything else (single
+ * workspace, errors, non-JSON bodies such as CSV exports) passes through as is.
+ */
+async function noteWorkspace(
+  response: Response,
+  logCtx: LogContext
+): Promise<Response> {
+  if (!logCtx.workspace_count || logCtx.workspace_count < 2) return response;
+  try {
+    const body: any = await response.clone().json();
+    const content = body?.result?.content;
+    if (!Array.isArray(content) || body.result.isError) return response;
+    content.push({
+      type: "text",
+      text: `(Acted on workspace "${logCtx.workspace_name}", id ${logCtx.workspace_id}. This connection can access ${logCtx.workspace_count} workspaces; pass workspace_id to use another.)`,
+    });
+    return new Response(JSON.stringify(body), {
+      status: response.status,
+      headers: response.headers,
+    });
+  } catch {
+    return response;
+  }
+}
+
 // Handle tool execution
 async function handleToolCall(
   id: string,
@@ -1218,7 +1316,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "update_workspace": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "PATCH",
@@ -1230,7 +1328,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "create_link": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "POST",
@@ -1241,7 +1339,7 @@ async function handleToolCall(
     }
     case "update_link": {
       const { link_id, ...updateData } = args;
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "POST",
@@ -1251,7 +1349,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "list_links": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const listParams = new URLSearchParams();
       if (args.page != null) listParams.append("page", `${args.page}`);
       if (args.page_size != null)
@@ -1273,7 +1371,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "batchDeleteLinks": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "DELETE",
@@ -1283,7 +1381,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "delete_link": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "DELETE",
@@ -1305,7 +1403,7 @@ async function handleToolCall(
     }
     case "get_clicks": {
       const params = new URLSearchParams();
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       params.append("format", "json");
       if (args.link_id) params.append("link_id", `${args.link_id}`);
       const url = `/api/v1/workspace/${
@@ -1318,7 +1416,7 @@ async function handleToolCall(
     }
     case "get_analytics": {
       const params = new URLSearchParams();
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       if (args.start) params.append("start", `${args.start}`);
       if (args.end) params.append("end", `${args.end}`);
       if (args.link_id) params.append("link_id", `${args.link_id}`);
@@ -1339,7 +1437,7 @@ async function handleToolCall(
     }
     case "get_analytics_by": {
       const params = new URLSearchParams();
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       params.append("counter", `${args.counter}`);
       if (args.start) params.append("start", `${args.start}`);
       if (args.end) params.append("end", `${args.end}`);
@@ -1358,7 +1456,7 @@ async function handleToolCall(
     }
     case "export_clicks": {
       const params = new URLSearchParams();
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       params.append("format", "json");
       if (args.start) params.append("start", `${args.start}`);
       if (args.end) params.append("end", `${args.end}`);
@@ -1376,7 +1474,7 @@ async function handleToolCall(
 
     // Domain Management
     case "list_domains": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "GET",
@@ -1385,7 +1483,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "create_domain": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "POST",
@@ -1395,7 +1493,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "delete_domain": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "DELETE",
@@ -1404,7 +1502,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "update_domain_favicon": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "PATCH",
@@ -1416,7 +1514,7 @@ async function handleToolCall(
 
     // Link Search
     case "search_links": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const params = new URLSearchParams();
       params.append("search", `${args.query}`);
       const result = await apiRequest(
@@ -1431,7 +1529,7 @@ async function handleToolCall(
 
     // Workspace Webhooks
     case "list_webhooks": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "GET",
@@ -1440,7 +1538,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "subscribe_webhook": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const result = await apiRequest(
         token,
         "POST",
@@ -1450,7 +1548,7 @@ async function handleToolCall(
       return toolResult(id, result);
     }
     case "unsubscribe_webhook": {
-      const workspaceID = await resolveWorkspaces(token, logCtx);
+      const workspaceID = await resolveWorkspaces(token, logCtx, (args as any).workspace_id);
       const encodedUrl = encodeURIComponent(`${args.url}`);
       await apiRequest(
         token,
@@ -2507,6 +2605,7 @@ export default {
             request.headers.get("Authorization")!,
             logCtx
           );
+          const annotated = await noteWorkspace(toolResponse, logCtx);
           logToBetterStack(env, ctx, {
             level: "info",
             message: "tool_call_complete",
@@ -2517,7 +2616,7 @@ export default {
             workspace_name: logCtx.workspace_name,
             retries: logCtx.retries ?? 0,
           });
-          return toolResponse;
+          return annotated;
         }
 
         // ---- method not found ----
