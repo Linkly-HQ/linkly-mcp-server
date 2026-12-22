@@ -70,6 +70,7 @@ claude mcp add --transport http linkly https://mcp.linklyhq.com
 | `update_link` | Update an existing link |
 | `delete_link` | Delete a link |
 | `get_link` | Get link details |
+| `list_workspaces` | List the workspaces this connection can use (first is the default) |
 | `list_links` | List all links in workspace |
 | `search_links` | Search links by name, URL, or note |
 | `get_analytics` | Get time-series click data |
@@ -86,6 +87,8 @@ claude mcp add --transport http linkly https://mcp.linklyhq.com
 | `list_link_webhooks` | List link-specific webhooks |
 | `subscribe_link_webhook` | Add a link webhook |
 | `unsubscribe_link_webhook` | Remove a link webhook |
+
+Every tool that works inside a workspace takes an optional `workspace_id`. A connection can be authorised for several workspaces (tick them on the Linkly approval screen); the first is the default, and `list_workspaces` shows them all. `create_link` and `update_link` also accept `rules` (country, device and rotator redirects); on update it replaces the whole rule list.
 
 ## Links
 

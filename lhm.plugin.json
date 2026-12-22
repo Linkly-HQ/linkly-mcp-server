@@ -30,28 +30,36 @@
         "properties": {},
         "required": []
       },
+      "annotations": {
+        "title": "Test authentication",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Test authentication",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
       "name": "list_workspaces",
-      "description": "Return details of authenticated workspace",
+      "description": "List the workspaces this connection can access (id and name). The first is the default; pass another one's id as workspace_id to the workspace-scoped tools to act in it. Domains and links belong to one workspace each.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "required": []
       },
+      "annotations": {
+        "title": "Get workspace details",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "results": {
             "type": "array",
@@ -70,15 +78,7 @@
               }
             }
           }
-        },
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Get workspace details",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -93,22 +93,26 @@
               "type": "integer"
             },
             "description": "Array of link IDs to delete"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "ids"
         ]
       },
+      "annotations": {
+        "title": "Batch delete links",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": true
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Batch delete links",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     },
     {
@@ -127,20 +131,24 @@
               "type": "string"
             },
             "description": "REPLACES the workspace's full webhook subscription list. Omit to leave webhooks unchanged; prefer subscribe_webhook / unsubscribe_webhook for adding or removing a single URL."
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": []
       },
+      "annotations": {
+        "title": "Update workspace settings",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": true
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Update workspace settings",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     },
     {
@@ -159,6 +167,10 @@
             "type": "string",
             "description": "Search Query"
           },
+          "folder": {
+            "type": "string",
+            "description": "Only list the links filed in this folder, by name (not case-sensitive). A folder that doesn't exist returns no links."
+          },
           "sort_by": {
             "type": "string",
             "description": "Field to sort by"
@@ -170,12 +182,24 @@
               "desc"
             ],
             "description": "Sort direction"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": []
       },
+      "annotations": {
+        "title": "List links",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "results": {
             "type": "array",
@@ -230,6 +254,21 @@
                     "string",
                     "null"
                   ]
+                },
+                "folder": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the folder the link is filed in; null when it is not in one"
+                },
+                "metadata": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": true,
+                  "description": "Your own key-value data attached to the link (string keys and values)"
                 },
                 "workspace_id": {
                   "type": [
@@ -509,15 +548,7 @@
               }
             }
           }
-        },
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "List links",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -537,21 +568,28 @@
       },
       "annotations": {
         "title": "Ping server",
+        "openWorldHint": false,
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": false
+        "destructiveHint": false
       }
     },
     {
       "name": "create_link",
       "description": "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter.",
+      "annotations": {
+        "title": "Create short link",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      },
       "inputSchema": {
         "type": "object",
         "properties": {
           "url": {
             "type": "string",
-            "description": "The destination URL for the link (required)"
+            "description": "The destination URL for the link (required). To make a contact card or an event page instead, use a URL on the Linkly page hosts, with every value percent-encoded: https://contact.linkly.link/?first_name=Jane&last_name=Doe&email=jane%40example.com (also organization, job_title, phone, phone_work, website, address, linkedin, instagram, twitter) or https://calendar.linkly.link/?title=Summer%20party&start=2027-06-26T18:00&timezone=Europe%2FLondon (also end, location, description, all_day=1). An event's start and end are local time at the venue, and timezone is an IANA zone, required unless all_day. Linkly checks the details and signs the URL when the link is saved."
           },
           "name": {
             "type": "string",
@@ -561,9 +599,24 @@
             "type": "string",
             "description": "A private note about this link"
           },
+          "folder": {
+            "type": "string",
+            "description": "Name of the folder to file the link in, to keep related links together. A name the workspace doesn't have yet creates the folder; names are not case-sensitive."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Your own key-value data to attach to the link, such as IDs from your system, e.g. {\"order_id\": \"A-10293\"}. Values are stored as strings (numbers and booleans are converted). Up to 20 keys, keys up to 40 characters, values up to 500 characters. Also included in webhook payloads.",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
           "domain": {
             "type": "string",
-            "description": "Custom domain for the short link (without trailing /). Must be a domain that already belongs to this workspace — call list_domains to get valid values. Required whenever slug is set."
+            "description": "Custom domain for the short link as a bare hostname, e.g. \"go.example.com\" (no https://, no trailing /). Must be a domain that already belongs to the workspace you are acting in (pass workspace_id if it is not the default) — call list_domains for that workspace to get valid values. Required whenever slug is set."
           },
           "slug": {
             "type": "string",
@@ -640,6 +693,44 @@
           "expiry_destination": {
             "type": "string",
             "description": "Fallback URL after expiry (404 if blank)"
+          },
+          "rules": {
+            "type": "array",
+            "description": "Redirect rules for the link: country (geo) redirects, device redirects, or a rotator. On update this REPLACES the link's whole rule list, so to change or remove one rule, read the link first (get_link), then send every rule you want to keep. Send an empty array [] to remove all rules. Omit to leave the existing rules unchanged. Rule types: {\"what\":\"country\",\"matches\":\"US\",\"url\":\"https://...\"} sends visitors from that country (ISO 3166 alpha-2 code) to url; {\"what\":\"platform\",\"matches\":\"ios\",\"url\":\"https://...\"} by device (ios, android, windows, mac, ...); {\"what\":\"rotator\",\"percentage\":50,\"url\":\"https://...\"} splits traffic by percentage (rotator percentages should total 100).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "what": {
+                  "type": "string",
+                  "enum": [
+                    "country",
+                    "platform",
+                    "rotator"
+                  ],
+                  "description": "What the rule tests: country, platform (device) or rotator"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Where matching visitors are sent"
+                },
+                "matches": {
+                  "type": "string",
+                  "description": "Country code (e.g. US) or platform (e.g. ios, android). Not used by rotator rules"
+                },
+                "percentage": {
+                  "type": "integer",
+                  "description": "Rotator rules only: share of traffic (0-100)"
+                }
+              },
+              "required": [
+                "what",
+                "url"
+              ]
+            }
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
@@ -648,6 +739,8 @@
       },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
+        "description": "A Linkly link (mirrors the OpenAPI Link schema)",
         "properties": {
           "id": {
             "type": [
@@ -695,6 +788,21 @@
               "string",
               "null"
             ]
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the folder the link is filed in; null when it is not in one"
+          },
+          "metadata": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true,
+            "description": "Your own key-value data attached to the link (string keys and values)"
           },
           "workspace_id": {
             "type": [
@@ -971,16 +1079,7 @@
               "null"
             ]
           }
-        },
-        "additionalProperties": true,
-        "description": "A Linkly link (mirrors the OpenAPI Link schema)"
-      },
-      "annotations": {
-        "title": "Create short link",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -995,7 +1094,7 @@
           },
           "url": {
             "type": "string",
-            "description": "New destination URL"
+            "description": "New destination URL. For a contact card or event page, send the full page URL (same format as create_link) with the changed details; get_link returns the current one."
           },
           "name": {
             "type": "string",
@@ -1004,6 +1103,25 @@
           "note": {
             "type": "string",
             "description": "New private note"
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the folder to move the link to (created if it is new; not case-sensitive), or null to take it out of its folder. Leave it out to keep the current folder."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Key-value data to attach to the link, such as IDs from your system. Keys you send are merged into the link's existing metadata and other keys are left alone; set a key to null to remove it. Values are stored as strings. Up to 20 keys, keys up to 40 characters, values up to 500 characters. Also included in webhook payloads.",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
           },
           "enabled": {
             "type": "boolean",
@@ -1076,14 +1194,61 @@
           "expiry_destination": {
             "type": "string",
             "description": "Fallback URL after expiry"
+          },
+          "rules": {
+            "type": "array",
+            "description": "Redirect rules for the link: country (geo) redirects, device redirects, or a rotator. On update this REPLACES the link's whole rule list, so to change or remove one rule, read the link first (get_link), then send every rule you want to keep. Send an empty array [] to remove all rules. Omit to leave the existing rules unchanged. Rule types: {\"what\":\"country\",\"matches\":\"US\",\"url\":\"https://...\"} sends visitors from that country (ISO 3166 alpha-2 code) to url; {\"what\":\"platform\",\"matches\":\"ios\",\"url\":\"https://...\"} by device (ios, android, windows, mac, ...); {\"what\":\"rotator\",\"percentage\":50,\"url\":\"https://...\"} splits traffic by percentage (rotator percentages should total 100).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "what": {
+                  "type": "string",
+                  "enum": [
+                    "country",
+                    "platform",
+                    "rotator"
+                  ],
+                  "description": "What the rule tests: country, platform (device) or rotator"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Where matching visitors are sent"
+                },
+                "matches": {
+                  "type": "string",
+                  "description": "Country code (e.g. US) or platform (e.g. ios, android). Not used by rotator rules"
+                },
+                "percentage": {
+                  "type": "integer",
+                  "description": "Rotator rules only: share of traffic (0-100)"
+                }
+              },
+              "required": [
+                "what",
+                "url"
+              ]
+            }
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "link_id"
         ]
       },
+      "annotations": {
+        "title": "Update link",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": true
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
+        "description": "A Linkly link (mirrors the OpenAPI Link schema)",
         "properties": {
           "id": {
             "type": [
@@ -1131,6 +1296,21 @@
               "string",
               "null"
             ]
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the folder the link is filed in; null when it is not in one"
+          },
+          "metadata": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true,
+            "description": "Your own key-value data attached to the link (string keys and values)"
           },
           "workspace_id": {
             "type": [
@@ -1407,16 +1587,7 @@
               "null"
             ]
           }
-        },
-        "additionalProperties": true,
-        "description": "A Linkly link (mirrors the OpenAPI Link schema)"
-      },
-      "annotations": {
-        "title": "Update link",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -1428,22 +1599,26 @@
           "link_id": {
             "type": "integer",
             "description": "The ID of the link to delete"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "link_id"
         ]
       },
+      "annotations": {
+        "title": "Delete link",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": true
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Delete link",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     },
     {
@@ -1461,8 +1636,17 @@
           "link_id"
         ]
       },
+      "annotations": {
+        "title": "Get link details",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
+        "description": "A Linkly link (mirrors the OpenAPI Link schema)",
         "properties": {
           "id": {
             "type": [
@@ -1510,6 +1694,21 @@
               "string",
               "null"
             ]
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the folder the link is filed in; null when it is not in one"
+          },
+          "metadata": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true,
+            "description": "Your own key-value data attached to the link (string keys and values)"
           },
           "workspace_id": {
             "type": [
@@ -1786,16 +1985,7 @@
               "null"
             ]
           }
-        },
-        "additionalProperties": true,
-        "description": "A Linkly link (mirrors the OpenAPI Link schema)"
-      },
-      "annotations": {
-        "title": "Get link details",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -1807,26 +1997,30 @@
           "link_id": {
             "type": "integer",
             "description": "Optional: filter clicks by link ID"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": []
       },
+      "annotations": {
+        "title": "Get recent clicks",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
+        "description": "Time-series click data",
         "properties": {
           "results": {
             "type": "array"
           }
-        },
-        "additionalProperties": true,
-        "description": "Time-series click data"
-      },
-      "annotations": {
-        "title": "Get recent clicks",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -1879,20 +2073,24 @@
               "only"
             ],
             "description": "Bot filtering: include (default), exclude, or only"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": []
       },
+      "annotations": {
+        "title": "Get click analytics",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Get click analytics",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
@@ -1946,22 +2144,26 @@
               "only"
             ],
             "description": "Bot filtering"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "counter"
         ]
       },
+      "annotations": {
+        "title": "Get analytics by dimension",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Get analytics by dimension",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
@@ -1998,26 +2200,30 @@
               "only"
             ],
             "description": "Bot filtering"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": []
       },
+      "annotations": {
+        "title": "Export click records",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
+        "description": "Time-series click data",
         "properties": {
           "results": {
             "type": "array"
           }
-        },
-        "additionalProperties": true,
-        "description": "Time-series click data"
-      },
-      "annotations": {
-        "title": "Export click records",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -2025,11 +2231,24 @@
       "description": "List all custom domains in the workspace.",
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
+          }
+        },
         "required": []
+      },
+      "annotations": {
+        "title": "List custom domains",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
       },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "results": {
             "type": "array",
@@ -2053,15 +2272,7 @@
               }
             }
           }
-        },
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "List custom domains",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -2073,14 +2284,27 @@
           "name": {
             "type": "string",
             "description": "The domain name (e.g., 'links.example.com')"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "name"
         ]
       },
+      "annotations": {
+        "title": "Add custom domain",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
+        "description": "A custom domain (mirrors the OpenAPI Domain schema)",
         "properties": {
           "name": {
             "type": [
@@ -2094,16 +2318,7 @@
               "null"
             ]
           }
-        },
-        "additionalProperties": true,
-        "description": "A custom domain (mirrors the OpenAPI Domain schema)"
-      },
-      "annotations": {
-        "title": "Add custom domain",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -2115,22 +2330,26 @@
           "domain_id": {
             "type": "integer",
             "description": "The ID of the domain to delete"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "domain_id"
         ]
       },
+      "annotations": {
+        "title": "Delete custom domain",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": true
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Delete custom domain",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     },
     {
@@ -2146,6 +2365,10 @@
           "favicon_url": {
             "type": "string",
             "description": "URL to the favicon image"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
@@ -2153,16 +2376,16 @@
           "favicon_url"
         ]
       },
+      "annotations": {
+        "title": "Update domain favicon",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "destructiveHint": true
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Update domain favicon",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
@@ -2174,14 +2397,26 @@
           "query": {
             "type": "string",
             "description": "Search query to match against link names, URLs, and notes"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "query"
         ]
       },
+      "annotations": {
+        "title": "Search links",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "results": {
             "type": "array",
@@ -2236,6 +2471,21 @@
                     "string",
                     "null"
                   ]
+                },
+                "folder": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the folder the link is filed in; null when it is not in one"
+                },
+                "metadata": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": true,
+                  "description": "Your own key-value data attached to the link (string keys and values)"
                 },
                 "workspace_id": {
                   "type": [
@@ -2515,15 +2765,7 @@
               }
             }
           }
-        },
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Search links",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -2531,11 +2773,24 @@
       "description": "List all webhook URLs subscribed to the workspace. These receive click events for all links.",
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
+          }
+        },
         "required": []
+      },
+      "annotations": {
+        "title": "List webhooks",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
       },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "results": {
             "type": "array",
@@ -2544,15 +2799,7 @@
               "format": "uri"
             }
           }
-        },
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "List webhooks",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -2564,22 +2811,26 @@
           "url": {
             "type": "string",
             "description": "The webhook URL to receive click event notifications"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
           "url"
         ]
       },
+      "annotations": {
+        "title": "Add workspace webhook",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Add workspace webhook",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     },
     {
@@ -2591,6 +2842,10 @@
           "url": {
             "type": "string",
             "description": "The webhook URL to unsubscribe"
+          },
+          "workspace_id": {
+            "type": "integer",
+            "description": "Which workspace to act in. Only needed when this connection has access to several workspaces: call list_workspaces to see them. Defaults to the first one listed."
           }
         },
         "required": [
@@ -2599,10 +2854,10 @@
       },
       "annotations": {
         "title": "Remove workspace webhook",
+        "openWorldHint": false,
         "readOnlyHint": false,
-        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "destructiveHint": true
       }
     },
     {
@@ -2620,8 +2875,16 @@
           "link_id"
         ]
       },
+      "annotations": {
+        "title": "List link webhooks",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "results": {
             "type": "array",
@@ -2630,15 +2893,7 @@
               "format": "uri"
             }
           }
-        },
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "List link webhooks",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
+        }
       }
     },
     {
@@ -2661,16 +2916,16 @@
           "url"
         ]
       },
+      "annotations": {
+        "title": "Add link webhook",
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      },
       "outputSchema": {
         "type": "object",
         "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Add link webhook",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     },
     {
@@ -2695,14 +2950,14 @@
       },
       "annotations": {
         "title": "Remove link webhook",
+        "openWorldHint": false,
         "readOnlyHint": false,
-        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "destructiveHint": true
       }
     }
   ],
-  "version": "2.0.0",
+  "version": "2.1.0",
   "authorUrl": "https://linklyhq.com",
   "repository": "https://github.com/Linkly-HQ/linkly-mcp-server",
   "license": "MIT"

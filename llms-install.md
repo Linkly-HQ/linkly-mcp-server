@@ -44,6 +44,7 @@ After connecting and completing the sign-in, call the `test_authentication` tool
 
 - **Browser didn't open / auth stuck** — remove and re-add the server; the client will start a fresh OAuth flow.
 - **`invalid_client`** — stale client registration; same fix.
-- **Wrong workspace** — disconnect and reconnect, choose a different workspace at the Linkly consent screen.
+- **Wrong workspace** — a connection can cover several workspaces (tick them at the Linkly consent screen; the first is the default). Call `list_workspaces`, then pass `workspace_id` to the workspace tools to act in another one. To change the default or add workspaces, disconnect and reconnect. A client with a stale tool list may need a new chat before it shows `workspace_id`.
+- **`Domain not found in this workspace`** — links and domains belong to one workspace; pass the `workspace_id` that owns the domain, and give the domain as a bare hostname (`go.example.com`).
 
 Docs: https://linklyhq.com/support/mcp-server · Support: support@linklyhq.com
