@@ -250,7 +250,7 @@ const TOOLS_BASE = [
     },
     annotations: {
       title: "Update workspace settings",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: true,
@@ -914,7 +914,7 @@ const TOOLS_BASE = [
     },
     annotations: {
       title: "Add workspace webhook",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: false,
@@ -985,7 +985,7 @@ const TOOLS_BASE = [
     },
     annotations: {
       title: "Add link webhook",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: false,

@@ -209,36 +209,36 @@
     "update_workspace": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": false,
+        "openWorldHint": true,
         "destructiveHint": true
       },
       "justifications": {
         "read_only_justification": "modifies workspace settings",
-        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "open_world_justification": "Registers or replaces webhook URLs that Linkly will later POST click events to. Those URLs point at third-party systems the user chooses (Zapier, Slack, their own servers), so the tool configures delivery to an independently controlled external system; openWorldHint is true.",
         "destructive_justification": "Overwrites existing workspace settings, replacing prior values in place — a destructive update, not additive."
       }
     },
     "subscribe_webhook": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": false,
+        "openWorldHint": true,
         "destructiveHint": false
       },
       "justifications": {
         "read_only_justification": "registers a new webhook subscription",
-        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "open_world_justification": "Registers or replaces webhook URLs that Linkly will later POST click events to. Those URLs point at third-party systems the user chooses (Zapier, Slack, their own servers), so the tool configures delivery to an independently controlled external system; openWorldHint is true.",
         "destructive_justification": "no data is permanently destroyed"
       }
     },
     "subscribe_link_webhook": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": false,
+        "openWorldHint": true,
         "destructiveHint": false
       },
       "justifications": {
         "read_only_justification": "registers a new webhook on a specific link",
-        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "open_world_justification": "Registers or replaces webhook URLs that Linkly will later POST click events to. Those URLs point at third-party systems the user chooses (Zapier, Slack, their own servers), so the tool configures delivery to an independently controlled external system; openWorldHint is true.",
         "destructive_justification": "no data is permanently destroyed"
       }
     },
