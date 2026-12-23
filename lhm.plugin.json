@@ -3250,7 +3250,7 @@
         "openWorldHint": false,
         "readOnlyHint": false,
         "idempotentHint": false,
-        "destructiveHint": false
+        "destructiveHint": true
       },
       "outputSchema": {
         "type": "object",
@@ -3342,7 +3342,7 @@
         "openWorldHint": false,
         "readOnlyHint": false,
         "idempotentHint": true,
-        "destructiveHint": false
+        "destructiveHint": true
       },
       "outputSchema": {
         "type": "object",
@@ -3415,7 +3415,7 @@
         "openWorldHint": false,
         "readOnlyHint": false,
         "idempotentHint": true,
-        "destructiveHint": false
+        "destructiveHint": true
       },
       "outputSchema": {
         "type": "object",
@@ -3766,7 +3766,7 @@
       }
     }
   ],
-  "version": "2.2.0",
+  "version": "2.2.1",
   "authorUrl": "https://linklyhq.com",
   "repository": "https://github.com/Linkly-HQ/linkly-mcp-server",
   "license": "MIT"
