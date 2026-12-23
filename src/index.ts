@@ -326,7 +326,7 @@ const TOOLS_BASE = [
       "Create short links and URL shorteners. Use this when the user asks to shorten a URL, create a short link, or make a link shorter.",
     annotations: {
       title: "Create short link",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: false,
@@ -529,7 +529,7 @@ const TOOLS_BASE = [
     },
     annotations: {
       title: "Update link",
-      openWorldHint: false,
+      openWorldHint: true,
       readOnlyHint: false,
       idempotentHint: false,
       destructiveHint: true,
@@ -1077,7 +1077,7 @@ const TOOLS_BASE = [
     },
     "annotations": {
       "title": "Create or update links in bulk",
-      "openWorldHint": false,
+      "openWorldHint": true,
       "readOnlyHint": false,
       "idempotentHint": false,
       "destructiveHint": true

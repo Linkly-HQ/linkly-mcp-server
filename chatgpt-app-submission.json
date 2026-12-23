@@ -161,24 +161,24 @@
     "create_link": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": false,
+        "openWorldHint": true,
         "destructiveHint": false
       },
       "justifications": {
         "read_only_justification": "creates a new link record",
-        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "open_world_justification": "Besides the user's own Linkly workspace, this tool can register webhook URLs that Linkly will send click events to, attach tracking pixels, and store custom HTML that is served on the link's landing page, so it can cause data to flow to, and content to load from, third-party systems the user names. It is not limited to a closed set of Linkly entities, so openWorldHint is true.",
         "destructive_justification": "no data is permanently destroyed"
       }
     },
     "update_link": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": false,
+        "openWorldHint": true,
         "destructiveHint": true
       },
       "justifications": {
         "read_only_justification": "modifies an existing link",
-        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "open_world_justification": "Besides the user's own Linkly workspace, this tool can register webhook URLs that Linkly will send click events to, attach tracking pixels, and store custom HTML that is served on the link's landing page, so it can cause data to flow to, and content to load from, third-party systems the user names. It is not limited to a closed set of Linkly entities, so openWorldHint is true.",
         "destructive_justification": "Overwrites fields on an existing link (such as its destination URL, slug, and settings), replacing the previous values in place — a destructive update, not additive."
       }
     },
@@ -317,12 +317,12 @@
     "bulk_create_or_update_links": {
       "annotations": {
         "readOnlyHint": false,
-        "openWorldHint": false,
+        "openWorldHint": true,
         "destructiveHint": true
       },
       "justifications": {
         "read_only_justification": "creates new links and updates existing ones in a single call",
-        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "open_world_justification": "Besides the user's own Linkly workspace, this tool can register webhook URLs that Linkly will send click events to, attach tracking pixels, and store custom HTML that is served on the link's landing page, so it can cause data to flow to, and content to load from, third-party systems the user names. It is not limited to a closed set of Linkly entities, so openWorldHint is true.",
         "destructive_justification": "Items that include an id overwrite the existing link's fields in place, replacing previous values, so this is a destructive update as well as a create."
       }
     },
