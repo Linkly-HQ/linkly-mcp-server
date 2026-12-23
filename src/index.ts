@@ -1080,7 +1080,7 @@ const TOOLS_BASE = [
       "openWorldHint": false,
       "readOnlyHint": false,
       "idempotentHint": false,
-      "destructiveHint": false
+      "destructiveHint": true
     },
     outputSchema: OBJECT_OUTPUT,
   },
@@ -1150,7 +1150,7 @@ const TOOLS_BASE = [
       "openWorldHint": false,
       "readOnlyHint": false,
       "idempotentHint": true,
-      "destructiveHint": false
+      "destructiveHint": true
     },
     outputSchema: OBJECT_OUTPUT,
   },
@@ -1209,7 +1209,7 @@ const TOOLS_BASE = [
       "openWorldHint": false,
       "readOnlyHint": false,
       "idempotentHint": true,
-      "destructiveHint": false
+      "destructiveHint": true
     },
     outputSchema: OBJECT_OUTPUT,
   },

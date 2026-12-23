@@ -301,6 +301,174 @@
         "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
         "destructive_justification": "the subscription is permanently removed"
       }
+    },
+    "restore_links": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "changes deleted links back to active, so it modifies data and is not read-only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "Restores links that were soft-deleted; it brings data back and removes nothing, so it is additive rather than destructive."
+      }
+    },
+    "bulk_create_or_update_links": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "creates new links and updates existing ones in a single call",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "Items that include an id overwrite the existing link's fields in place, replacing previous values, so this is a destructive update as well as a create."
+      }
+    },
+    "get_link_history": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "fetches a link's edit history only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
+    },
+    "get_qr_code": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "renders a QR code image for a link; no data is changed",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
+    },
+    "list_folders": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "lists folders only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
+    },
+    "create_folder": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "creates a new folder record",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "no data is permanently destroyed"
+      }
+    },
+    "rename_folder": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "changes the name of an existing folder",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "Overwrites the folder's name in place, replacing the previous value, so it is a destructive update."
+      }
+    },
+    "delete_folder": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "removes a folder",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "Deletes the folder. The links inside it are kept and simply stop being in a folder, but the folder itself is removed permanently."
+      }
+    },
+    "move_links_to_folder": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "changes which folder existing links belong to",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "Overwrites each link's folder, replacing its previous folder (or none), so it is a destructive update."
+      }
+    },
+    "report_conversion": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "records a new conversion event",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "Adds a new conversion record. Reporting the same event_id again does not create a second one, and nothing existing is removed or overwritten."
+      }
+    },
+    "list_conversions": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "lists conversions only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
+    },
+    "conversions_daily": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "reads conversion counts per day only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
+    },
+    "conversions_by_link": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "reads conversions and revenue per link only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
+    },
+    "conversion_readiness": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "reads conversion tracking setup status only",
+        "open_world_justification": "This tool interacts only with the user's own authenticated Linkly workspace through the first-party Linkly API. Its domain of interaction is closed and bounded — the user's own account data (links, domains, click analytics, webhooks) — not an open or unbounded set of external web entities, so openWorldHint is false.",
+        "destructive_justification": "nothing is modified or deleted"
+      }
     }
   }
 }
