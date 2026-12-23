@@ -2061,7 +2061,8 @@ function badRequest(message: string): LinklyApiError {
 /** Fetch a binary (image) response from the Linkly API as base64. */
 async function callLinklyBinary(token: string, path: string) {
   const resp = await fetch(`https://app.linklyhq.com${path}`, {
-    headers: { Authorization: token, Accept: "image/png" },
+    // The API negotiates on "json" only, so Accept needs */* or it answers 406.
+    headers: { Authorization: token, Accept: "image/png, */*" },
   });
   if (!resp.ok) {
     const err = new LinklyApiError(`Linkly API ${resp.status}:`);
