@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "app-69536057b5048191a73aa81ab1e35cdb",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "Official Linkly URL shortener: create and edit branded short links, make contact-card and add-to-calendar event links, read click analytics by day, country, platform and referrer, and manage custom domains and click webhooks. Hosted at mcp.linklyhq.com with OAuth sign-in, no API keys. Works on every Linkly plan, including free.",
   "author": {
     "name": "Linkly",
