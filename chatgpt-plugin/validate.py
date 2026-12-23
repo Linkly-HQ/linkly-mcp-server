@@ -71,7 +71,11 @@ for n,v in s.items():
     au=v.get('extensions',{}).get('com.openai',{}).get('auth')
     if au is None:
         print('mcp server',n,v['url'],'(no auth block: reuses the existing app connection)'); continue
-    if au['type']!='oauth' or not all(au.get(k,'').startswith('https://') for k in ('authorizationUrl','tokenUrl','registrationUrl')) or au['client']!={'mode':'dcr'}: e('oauth block')
+    cl=au.get('client',{}); mode=cl.get('mode')
+    ok=au.get('type') in ('oauth','mixed') and all(au.get(k,'').startswith('https://') for k in ('authorizationUrl','tokenUrl')) and mode in ('provided','dcr','cimd')
+    if mode=='provided' and not cl.get('clientId'): ok=False
+    if mode=='dcr' and not au.get('registrationUrl','').startswith('https://'): ok=False
+    if not ok: e('oauth block (docs: type, authorizationUrl, tokenUrl, client.mode; provided needs clientId, dcr needs registrationUrl)')
     if v.get('headers'): e('headers not allowed')
     print('mcp server',n,v['url'],au['type'],au['client'])
 print('ERRORS:',errs or 'none'); print('WARN:',warn or 'none'); sys.exit(1 if errs else 0)
